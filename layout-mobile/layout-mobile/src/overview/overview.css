@@ -1,0 +1,29 @@
+/* src/overview/overview.css — Overview page */
+/* overview/overview.css (Overview page, beta version) */
+#pg-overview{isolation:isolate;--xs:4px;--sm:8px;--md:12px;--lg:16px;--xl:24px;--up:#5fd38d;--dn:#e24b4a;position:relative;min-height:100%;padding:var(--lg) var(--lg) 108px;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+#pg-overview svg.ic{width:1em;height:1em;flex:none;display:block}
+#pg-overview .pos{color:var(--up)}
+#pg-overview .neg{color:var(--dn)}
+.ov-ct{display:grid;gap:var(--lg)}
+.ov-ct+.ov-ct{margin-top:var(--xl)}
+.ov-ey{display:flex;align-items:center;gap:6px;color:#8c8c8c;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.ov-ey svg.ic{font-size:13px}
+.ov-ey em{margin-left:auto;font-style:normal;letter-spacing:0;text-transform:none;font-weight:500;font-size:12px}
+.ov-it{min-width:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y;-webkit-tap-highlight-color:transparent;animation:ov-up .45s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--k,0) * 30ms)}
+@keyframes ov-up{from{opacity:0;transform:translateY(16px) scale(.96)}}
+.ov-nm{font-size:14px;font-weight:500}
+.ov-mut{color:#8c8c8c;font-size:12px}
+.ov-bt{margin-top:var(--xs);color:#c9c9c9;font-size:13px;line-height:1.5;white-space:pre-line}
+.ov-nt{display:flex;gap:var(--md);padding:14px;border-radius:16px;background:rgb(255 255 255/.04)}
+.ov-bar{flex:none;width:3px;border-radius:2px;background:rgb(255 255 255/.5)}
+.ov-nt>div{flex:1;min-width:0}
+.ov-nt>svg.ic{margin-top:2px;font-size:14px;color:#8c8c8c}
+.ov-lg{overflow:hidden;border-radius:18px;background:linear-gradient(180deg,rgb(255 255 255/.06),rgb(255 255 255/.025)) #1a1a1a;border:1px solid rgb(255 255 255/.09);box-shadow:inset 0 1px 0 rgb(255 255 255/.06)}
+.ov-rw{position:relative;display:flex;align-items:center;gap:var(--md);padding:var(--md) var(--lg)}
+.ov-rw+.ov-rw::before{content:"";position:absolute;top:0;left:68px;right:0;height:1px;background:rgb(255 255 255/.07)}
+.ov-tl{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:rgb(255 255 255/.06);font-size:18px}
+.ov-tx{flex:1;min-width:0}
+.ov-tx .ov-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-pn{flex:none;text-align:right}
+.ov-em{padding:20px var(--lg);color:#8c8c8c;font-size:13px;text-align:center}
+@media (prefers-reduced-motion:reduce){.ov-it{animation:none}}

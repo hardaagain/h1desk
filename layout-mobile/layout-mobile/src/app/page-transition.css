@@ -1,0 +1,4 @@
+/* src/app/page-transition.css — page transition: panel clip + ghost layer of the outgoing page */
+.panel{overflow-x:hidden} /* page slide-in must not create horizontal scroll */
+
+.pg-ghost{position:fixed;z-index:0;overflow:hidden;pointer-events:none}.pg-ghost *{animation:none!important;transition:none!important}

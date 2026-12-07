@@ -1,0 +1,7 @@
+/* src/nav-bar/nav-bar.mobile.css — nav bar: mobile placement */
+/* nav-bar/nav-bar.mobile.css */
+/* NAV BAR mobile: at the bottom, respects the screen safe area. Size: 'm' from NavInit. */
+.nav-host {
+  bottom: max(var(--bezel-size), env(safe-area-inset-bottom));
+  margin-bottom: 14px;
+}

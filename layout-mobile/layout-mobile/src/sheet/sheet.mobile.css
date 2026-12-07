@@ -1,0 +1,26 @@
+/* src/sheet/sheet.mobile.css — bottom sheet (Settings container): mobile */
+/* sheet/sheet.mobile.css */
+/* SHEET (settings, mobile): rises from the bottom. Starts at half screen, drag up = almost full (top corners stay rounded).
+   Above all components (z 10). Same design language as the nav: glass, thin lines, rounded corners. Vaul curve on release. */
+.sh-root{position:fixed;inset:0;z-index:10;visibility:hidden;pointer-events:none;transition:visibility 0s .5s;--sh-top:calc(max(var(--bezel-size),env(safe-area-inset-top)) + 28px)}
+.sh-root.open{visibility:visible;pointer-events:auto;transition-delay:0s}
+.sh-back{position:absolute;inset:0;background:rgb(0 0 0/.5);opacity:0;}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:calc(100dvh - var(--sh-top));display:flex;flex-direction:column;border-radius:28px 28px 0 0;border:1px solid rgb(255 255 255/.1);border-bottom:0;
+background:linear-gradient(180deg,rgb(255 255 255/.075),rgb(255 255 255/.02)),rgb(16 16 16/.95);
+box-shadow:inset 0 1px 0 rgb(255 255 255/.14),0 -18px 40px -18px #000;will-change:transform;transform:translateY(100%)}
+.sh-anim .sheet{transition:transform .5s cubic-bezier(.32,.72,0,1)}
+.sh-anim .sh-back{transition:opacity .5s cubic-bezier(.32,.72,0,1)}
+.sh-head{position:relative;flex:none;height:64px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+.sh-grab{position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:rgb(255 255 255/.25)}
+/* "Settings" tag: small toast that comes out of the handle (once per open) then goes back in. Liquid animation via WAAPI in JS. */
+.sh-tag{position:absolute;left:50%;bottom:calc(100% + 9px);display:flex;align-items:center;gap:6px;padding:6px 11px 6px 8px;border-radius:999px;color:var(--fg);font-family:system-ui,-apple-system,sans-serif;font-weight:500;font-size:12px;line-height:1;white-space:nowrap;pointer-events:none;transform-origin:50% 100%;opacity:0;transform:translate(-50%,0);
+background:linear-gradient(180deg,rgb(255 255 255/.075),rgb(255 255 255/.02)),rgb(20 20 20/.92);border:1px solid rgb(255 255 255/.1);box-shadow:inset 0 1px 0 rgb(255 255 255/.14),0 10px 24px -10px #000}
+.sh-tag svg{width:13px;height:13px;flex:none}
+.sh-close{position:absolute;right:18px;top:21px;appearance:none;width:22px;height:22px;display:grid;place-items:center;border-radius:7px;border:1px solid rgb(255 255 255/.07);background:rgb(255 255 255/.035);color:var(--muted);cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;transition:color .3s,transform .45s cubic-bezier(.34,1.56,.64,1)}
+.sh-close::before{content:"";position:absolute;inset:-11px}
+.sh-close svg{width:85%;height:85%}
+.sh-close:focus-visible{box-shadow:0 0 0 2px rgb(255 255 255/.55)}
+@media (hover:hover) and (pointer:fine){.sh-close:hover{color:var(--fg)}}
+.sh-body{flex:1;min-height:0;overflow-y:hidden;touch-action:none;overscroll-behavior:contain;padding:0 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet.is-full .sh-body{overflow-y:auto;touch-action:pan-y}
+@media (prefers-reduced-motion:reduce){.sh-anim .sheet,.sh-anim .sh-back{transition-duration:.01s}}

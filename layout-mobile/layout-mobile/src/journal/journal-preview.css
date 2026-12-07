@@ -1,0 +1,36 @@
+/* src/journal/journal-preview.css — Journal: trade preview (stacked images, swipe) */
+/* preview: tap a trade card. bare rounded images, stacked, swipe to change */
+#pg-journal .item:focus-visible{outline:2px solid rgb(255 255 255/.5);outline-offset:3px;border-radius:16px}
+.jv-root{--xs:4px;--sm:8px;--md:12px;--lg:16px;position:fixed;inset:0;z-index:11;display:grid;place-content:center;justify-items:center;gap:20px;outline:0;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4;
+padding:max(var(--bezel-size),env(safe-area-inset-top)) max(var(--bezel-size),env(safe-area-inset-right)) max(var(--bezel-size),env(safe-area-inset-bottom)) max(var(--bezel-size),env(safe-area-inset-left));
+visibility:hidden;pointer-events:none;transition:visibility 0s .35s}
+.jv-root.open{visibility:visible;pointer-events:auto;transition-delay:0s}
+.jv-back{position:absolute;inset:0;background:rgb(0 0 0/.84);opacity:0;transition:opacity .3s}
+.jv-root.open .jv-back{opacity:1}
+.jv-root svg.ic{width:1em;height:1em;display:block;flex:none}
+.jv-x{appearance:none;position:absolute;top:max(var(--bezel-size),env(safe-area-inset-top));right:max(var(--bezel-size),env(safe-area-inset-right));z-index:2;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;border:1px solid rgb(255 255 255/.1);background:rgb(26 26 26/.85);color:#f2f2f2;font-size:16px;cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;transition:transform .45s cubic-bezier(.34,1.56,.64,1),background .15s}
+.jv-x:active{transform:scale(.88);background:rgb(255 255 255/.18)}
+.jv-x:focus-visible{box-shadow:0 0 0 2px rgb(255 255 255/.5)}
+.jv-st{position:relative;z-index:1;width:min(76vw,340px);aspect-ratio:4/5;margin-top:24px;touch-action:none;cursor:grab;opacity:0;transform:translateY(16px) scale(.94);transition:opacity .3s,transform .5s cubic-bezier(.22,1,.36,1)}
+.jv-root.open .jv-st{opacity:1;transform:none}
+.jv-c{position:absolute;inset:0;overflow:hidden;border-radius:22px;background:#eceff1;box-shadow:0 18px 40px -18px rgb(0 0 0/.7);user-select:none;-webkit-user-select:none;will-change:transform;transition:transform .5s cubic-bezier(.34,1.56,.64,1),filter .3s,opacity .3s}
+.jv-c img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.jv-c svg.ch{display:block;width:100%;height:100%;pointer-events:none}
+.jv-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transition:opacity .3s .1s}
+.jv-root.open .jv-in{opacity:1}
+.jv-pill{display:flex;align-items:center;gap:var(--sm);height:36px;padding:0 var(--lg) 0 var(--sm);border-radius:18px;background:#1a1a1a;border:1px solid rgb(255 255 255/.12);font-size:14px;font-weight:600}
+.jv-pill .f{color:#8c8c8c}
+.jv-sp{width:1px;height:16px;background:rgb(255 255 255/.15)}
+.jv-tf{min-width:2ch;color:#8c8c8c}
+.jv-dir{display:flex;align-items:center;gap:4px;color:#f2f2f2;font-size:13px}
+.jv-dir svg.ic{font-size:14px}
+.jv-cp{display:flex;align-items:center;color:#8c8c8c;font-size:12px}
+.jv-root .sy{flex:none;min-width:20px;height:20px;padding:0 4px;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:500;letter-spacing:-.04em}
+.jv-root .sy svg{width:13px;height:10px;display:block}
+.jv-root .rs{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%}
+.jv-dots{display:flex;gap:6px;height:6px}
+.jv-dots i{width:6px;height:6px;border-radius:3px;background:rgb(255 255 255/.25);transition:width .3s,background .3s}
+.jv-dots i.on{width:18px;background:#f2f2f2}
+.j-dust{position:fixed;inset:0;width:100%;height:100%;z-index:13;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.jv-root,.jv-back,.jv-st,.jv-c,.jv-in,.jv-x,.jv-dots i{transition:none}.jm-dd{animation:none}}
+@media (prefers-reduced-motion:reduce){.jm-root,.jm,.jm-back,.jm-th,.jm-bt,.jm-x{transition:none}.jm-col{transition:none}.jm-gd{animation:none}}

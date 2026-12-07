@@ -1,0 +1,18 @@
+/* src/layout/layout.mobile.css — mobile shell: sizes, safe areas */
+/* layout/layout.mobile.css */
+/* LAYOUT mobile */
+:root {
+  --bezel-size: 6px;
+  --panel-radius: 16px;
+}
+
+/* bezel is never thinner than the device safe area (notch, home bar) */
+body {
+  padding:
+    max(var(--bezel-size), env(safe-area-inset-top))
+    max(var(--bezel-size), env(safe-area-inset-right))
+    max(var(--bezel-size), env(safe-area-inset-bottom))
+    max(var(--bezel-size), env(safe-area-inset-left));
+}
+
+.panel { overscroll-behavior: contain; }

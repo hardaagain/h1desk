@@ -1,0 +1,28 @@
+/* src/layout/layout.css — app shell: bezel, panel, page container (shared) */
+/* layout/layout.css */
+/* LAYOUT: shared base for mobile and desktop (colors, reset, panel look).
+   Bezel size and panel curve live in layout.mobile.css / layout.desktop.css (--bezel-size, --panel-radius). */
+:root {
+  --bezel: #000000;
+  --panel: #111111;
+  --panel-edge: #262626;
+  --fg: #f2f2f2;
+  --muted: #8c8c8c;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--bezel);
+}
+
+.panel {
+  height: 100%;
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--panel-radius);
+  overflow: auto;
+}

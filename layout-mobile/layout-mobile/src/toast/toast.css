@@ -1,0 +1,17 @@
+/* src/toast/toast.css — liquid toast that comes out of the nav tile (shared) */
+/* toast/toast.css */
+/* TOAST: appears on every page change (except settings). Same glass as the nav bar.
+   Size follows the nav: --k (scale) and --ts (nav icon tile size) are set in toast.mobile.css / toast.desktop.css. */
+.toast{position:fixed;left:50%;z-index:2;display:flex;align-items:center;justify-content:center;
+padding:calc(9px*var(--k)) calc(14px*var(--k));border-radius:999px;
+color:var(--fg);font-family:system-ui,-apple-system,sans-serif;font-weight:500;font-size:max(11px,calc(13px*var(--k)));line-height:1;white-space:nowrap;pointer-events:none;
+border:1px solid transparent;
+opacity:0;transform:translate(-50%,0)}
+.t-body{display:flex;align-items:center;gap:calc(8px*var(--k));white-space:nowrap}
+/* old content: leaves as its own layer when the toast morphs to the new page */
+.t-out{position:absolute;inset:0;padding:inherit;justify-content:center;pointer-events:none}
+.toast svg{width:max(13px,calc(16px*var(--k)));height:max(13px,calc(16px*var(--k)));flex:none}
+/* liquid: droplet + neck + toast body = ONE SVG shape inside the nav (below the indicator). One color (= icon tile), border only on the outer contour. */
+.liq{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.liq .lf{fill:rgb(34 34 36)}
+.liq .ls{fill:none;stroke:rgb(255 255 255/.07);stroke-width:1;stroke-linejoin:round}

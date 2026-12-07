@@ -1,0 +1,13 @@
+/* src/toast/toast.mobile.css — toast: mobile placement */
+/* toast/toast.mobile.css */
+/* TOAST mobile: bottom center, right above the nav bar. Nav height = --ts*1.3 + 2px (44px tile). */
+.toast{
+  --k: .6;
+  --ts: 44px;
+  --gap: 9px;
+  font-size: 10px;
+  --sgn: 1;
+  transform-origin: 50% 100%;
+  bottom: calc(max(var(--bezel-size), env(safe-area-inset-bottom)) + 14px + var(--ts) * 1.3 + 2px + var(--gap));
+}
+.toast svg { width: 11px; height: 11px; }

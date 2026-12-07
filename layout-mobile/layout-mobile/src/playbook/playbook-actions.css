@@ -1,0 +1,25 @@
+/* src/playbook/playbook-actions.css — Playbook: hold-a-card action bar (copy of the journal one, ids pbj-*, state classes pjact/pjhold/pjsel) */
+.nav-host .nb{transition:opacity .25s,transform .45s var(--ease,cubic-bezier(.22,1,.36,1)),visibility 0s}
+body.pjact #nav .nb,body.pjact #settings .nb{opacity:0;transform:translateY(14px);visibility:hidden;pointer-events:none;transition:opacity .25s,transform .45s var(--ease,cubic-bezier(.22,1,.36,1)),visibility 0s linear .25s}
+.nav-host .nb.pjact{position:absolute;left:50%;bottom:0;opacity:0;transform:translate(-50%,14px);visibility:hidden;pointer-events:none}
+body.pjact .nav-host .nb.pjact{opacity:1;transform:translate(-50%,0);visibility:visible;pointer-events:auto;transition-delay:0s}
+body.pjhold .panel{overflow:hidden}
+.pjact #pbj-sa{display:none}
+body.pjsel #pbj-sa{display:grid}
+body.pjsel #pbj-ed,body.pjsel #pbj-sl{display:none}
+.j-pw{position:relative;display:block;width:var(--s);height:var(--s)}
+.j-pw .nb-tile{width:100%;height:100%}
+.nb.pjact .nb-tile{color:var(--nav-fg)}
+.nb.pjact #pbj-cx{color:var(--nav-muted)}
+.j-dg{overflow:hidden}
+.nb.pjact .nb-tile.j-dg{color:#f09595}
+.j-dg svg{position:relative;z-index:1}
+.j-fl{position:absolute;inset:0;background:#e24b4a;transform:scaleY(0);transform-origin:50% 100%}
+.nb.pjact .nb-tile.j-dg.go{color:#fff}
+.j-dg.go .j-fl{transform:scaleY(1);transition:transform .7s linear}
+.j-cn{display:none;position:absolute;top:-5px;right:-5px;z-index:2;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#f2f2f2;color:#111;font-family:system-ui,-apple-system,sans-serif;font-size:11px;font-weight:500;line-height:18px;text-align:center;pointer-events:none}
+body.pjsel .j-cn{display:block}
+.j-pop{position:absolute;left:50%;bottom:calc(100% + 18px);transform:translate(-50%,6px);opacity:0;pointer-events:none;background:#e24b4a;color:#fff;border-radius:8px;padding:6px 10px;font-family:system-ui,-apple-system,sans-serif;font-size:12px;font-weight:500;line-height:1;white-space:nowrap;transition:opacity .2s,transform .35s cubic-bezier(.34,1.56,.64,1)}
+.j-pop::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#e24b4a}
+.j-pop.on{opacity:1;transform:translate(-50%,0)}
+.j-dust{position:fixed;inset:0;width:100%;height:100%;z-index:13;pointer-events:none}

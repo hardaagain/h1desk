@@ -1,0 +1,75 @@
+{
+ "template": "src/index.template.html",
+ "css": [
+  "src/layout/layout.css",
+  "src/layout/layout.mobile.css",
+  "src/nav-bar/nav-bar.css",
+  "src/nav-bar/nav-bar.mobile.css",
+  "src/toast/toast.css",
+  "src/toast/toast.mobile.css",
+  "src/sheet/sheet.mobile.css",
+  "src/overview/overview.css",
+  "src/journal/journal.css",
+  "src/journal/journal-actions.css",
+  "src/journal/journal-modal.css",
+  "src/journal/journal-preview.css",
+  "src/playbook/playbook.css",
+  "src/playbook/playbook-overlays.css",
+  "src/playbook/playbook-actions.css",
+  "src/analytics/analytics.css",
+  "src/settings/settings.css",
+  "src/app/page-transition.css",
+  "src/data/auth.css"
+ ],
+ "js": [
+  "src/data/uid.js",
+  "src/data/client.js",
+  "src/nav-bar/nav-bar.js",
+  "src/nav-bar/nav-items.js",
+  "src/motion/spr.js",
+  "src/motion/press.js",
+  "src/motion/indfx.js",
+  "src/toast/toast.js",
+  "src/sheet/sheet.js",
+  "src/overview/overview.js",
+  {
+   "iife": "journal",
+   "parts": [
+    "src/journal/js/state.js",
+    "src/journal/js/cards.js",
+    "src/journal/js/feedback.js",
+    "src/journal/js/selection.js",
+    "src/journal/js/delete.js",
+    "src/journal/js/tabs.js",
+    "src/journal/js/add-modal.js",
+    "src/journal/js/preview.js",
+    "src/journal/js/port.js"
+   ]
+  },
+  {
+   "iife": "playbook",
+   "parts": [
+    "src/playbook/js/state.js",
+    "src/playbook/js/list.js",
+    "src/playbook/js/modal.js",
+    "src/playbook/js/selection.js",
+    "src/playbook/js/delete.js"
+   ]
+  },
+  {
+   "iife": "analytics",
+   "parts": [
+    "src/analytics/js/state.js",
+    "src/analytics/js/charts.js",
+    "src/analytics/js/album-picker.js",
+    "src/analytics/js/tabs.js"
+   ]
+  },
+  "src/settings/settings.js",
+  "src/app/wiring.js",
+  "src/app/pages.js",
+  "src/app/nav-init.js",
+  "src/data/store.js",
+  "src/data/auth.js"
+ ]
+}
