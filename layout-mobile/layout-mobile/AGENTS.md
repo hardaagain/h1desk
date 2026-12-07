@@ -71,10 +71,18 @@ Both values are public by design (they are written into `dist/index.html`). Safe
 
 ## Install to home screen (PWA)
 `build.py` copies `src/pwa/` (manifest + icons) to the root of `dist/`; the head tags are in `src/index.template.html`. No service worker on purpose: the app needs the network anyway, and a cache would show stale builds after a deploy.
-- **Change the icon**: `python3 tools/make_icons.py my-icon.png` (square, 512 px or more, 1024 best; needs Pillow, run locally), then commit `src/pwa/icons/*`. Without an argument it redraws the placeholder.
+- **Icons** in `src/pwa/icons/` are the real ones (made by the owner): `icon-192/512` (any, rounded art with transparent corners), `icon-maskable-192/512` (full-bleed, for Android adaptive shapes), `apple-touch-icon` (180, full-bleed, no transparency), `favicon-32`. To replace them from one square PNG (512 px or more, 1024 best): `python3 tools/make_icons.py my-icon.png` (needs Pillow, run locally, **overwrites all of them**), then commit `src/pwa/icons/*`. `--placeholder` draws a grid instead.
 - **Change the name / colors**: `name`, `short_name` in `src/pwa/manifest.webmanifest`, plus `<title>` and `apple-mobile-web-app-title` in the template. `theme_color` / `background_color` = `#000000` (the bezel).
 - **Install**: Android Chrome menu, "Install app" (or "Add to Home screen"). iPhone Safari: Share, "Add to Home Screen".
 - An installed icon does not refresh by itself: remove the app from the home screen and add it again.
+
+## Login screen (`src/data/auth.*`)
+Apple-style: brand, segmented control (Masuk / Daftar), one inset group with the two fields, pill button. Rules it follows, keep them when you edit:
+- Labels are always visible (never placeholder-only). Errors are specific, sit under the fields in `#au-err` (`role="alert"`), mark the field (`aria-invalid`) and move focus to it. Messages are mapped in `friendly()` (Supabase codes to Indonesian).
+- Password managers and paste work (`autocomplete` switches between `current-password` and `new-password`; nothing blocks paste). Show/hide password is a real button with `aria-pressed`.
+- Inputs are 16 px (iOS does not zoom), touch targets are at least 44 px, keyboard open = the screen scrolls instead of hiding the button (`visualViewport`).
+- Motion is transform + opacity only; reduced motion = cross-fade. States: normal, busy (spinner in the button), `au-load` (restoring the session), `au-retry` (data load failed: "Coba lagi" / "Keluar").
+- Test ids used by `tests/data.py`: `#au-e` `#au-p` `#au-go` `#au-in` `#au-up` `#au-eye` `#au-err` `#au-out` `#auth`.
 
 ## JS fragments (important)
 `src/journal/js/*`, `src/playbook/js/*`, `src/analytics/js/*` are **slices of one closure per page**. `build.py` wraps them in one `(function () { ... })();`.
@@ -117,7 +125,7 @@ Keep the naming of the original repo: `NAME.css` (shared), `NAME.mobile.css`, `N
 | `src/analytics/analytics.css` | Analytics page: win rate, equity, calendar, album picker |
 | `src/settings/settings.css` | Settings sheet content (#st) |
 | `src/app/page-transition.css` | page transition: panel clip + ghost layer of the outgoing page |
-| `src/data/auth.css` | login overlay + sync banner |
+| `src/data/auth.css` | login screen (Apple-style: brand, segmented control, inset grouped fields, pill button) + sync banner |
 ### HTML (inlined by the template, `src/index.template.html`)
 | File | What |
 |---|---|
@@ -166,4 +174,4 @@ Keep the naming of the original repo: `NAME.css` (shared), `NAME.mobile.css`, `N
 | `src/app/pages.js` | Pages.show(i): router + page transition (ghost of old page leaves, new page enters; WAAPI transform/opacity) |
 | `src/app/nav-init.js` | NavInit('m'): mounts the nav, calls Pages.show on change |
 | `src/data/store.js` | Supabase store. Data.load(user) fills the pages, then every change is written behind the scenes: snapshot of the pages vs what was last written, only the difference goes out. Images go to Storage. |
-| `src/data/auth.js` | login gate (Supabase Auth, email + password), session restore, "Keluar" row in Settings. Does nothing when Data.on is false. |
+| `src/data/auth.js` | login gate (Supabase Auth, email + password): validation, friendly errors, show/hide password, session restore, "Keluar" row in Settings. Does nothing when Data.on is false. |

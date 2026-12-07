@@ -35,7 +35,14 @@ async def main():
         db = lambda: pg.evaluate('__mockDb()')
         await pg.goto(url); await pg.wait_for_timeout(500)
         assert await pg.locator('#auth').is_visible() and await pg.evaluate("document.querySelector('.panel').inert"), 'login gate'
-        await pg.click('#au-sw'); await pg.fill('#au-e', 'a@test.dev'); await pg.fill('#au-p', 'secret123'); await pg.click('#au-go'); await pg.wait_for_timeout(1800)
+        # form checks: friendly inline errors, focus goes to the field, password toggle
+        await pg.click('#au-go'); assert await pg.locator('#au-err').inner_text() == 'Isi email dulu.' and await pg.get_attribute('#au-e', 'aria-invalid') == 'true'
+        await pg.fill('#au-e', 'not-an-email'); await pg.click('#au-go'); assert await pg.locator('#au-err').inner_text() == 'Format email belum benar.'
+        await pg.click('#au-up'); assert await pg.get_attribute('#au-up', 'aria-pressed') == 'true' and await pg.get_attribute('#auth', 'data-mode') == 'up'
+        await pg.fill('#au-e', 'a@test.dev'); await pg.fill('#au-p', '123'); await pg.click('#au-go'); assert await pg.locator('#au-err').inner_text() == 'Password minimal 6 karakter.'
+        await pg.fill('#au-p', 'secret123'); await pg.click('#au-eye'); assert await pg.get_attribute('#au-p', 'type') == 'text' and await pg.get_attribute('#au-eye', 'aria-pressed') == 'true'
+        await pg.click('#au-eye'); assert await pg.get_attribute('#au-p', 'type') == 'password'
+        await pg.click('#au-go'); await pg.wait_for_timeout(1800)
         assert not await pg.locator('#auth').is_visible(), 'signed in'
         assert [a['name'] for a in await pg.evaluate('Journal.albums()')] == ['Cent', 'Real', 'Demo'] and await pg.evaluate('Journal.trades().length') == 0
         d = await db(); assert len(d['t']['albums']) == 3 and all(a['user_id'] == d['s']['user']['id'] for a in d['t']['albums']), 'default albums written once'
@@ -78,6 +85,8 @@ async def main():
         assert 'a@test.dev' in await pg.locator('#st-out').inner_text()
         await pg.click('#st-out'); await pg.wait_for_timeout(2000)
         assert await pg.locator('#auth').is_visible() and (await db())['s'] is None, 'signed out'
+        await pg.fill('#au-e', 'a@test.dev'); await pg.fill('#au-p', 'wrong-password'); await pg.click('#au-go'); await pg.wait_for_timeout(500)   # wrong password: friendly message, field marked
+        assert await pg.locator('#au-err').inner_text() == 'Email atau password salah.' and await pg.get_attribute('#au-p', 'aria-invalid') == 'true', 'wrong password message'
         await b.close()
     srv.shutdown(); PNG.unlink(missing_ok=True)
     assert not errs, errs

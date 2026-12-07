@@ -25,7 +25,7 @@ async def main():
             r = await ctx.request.get(url + i['src']); assert r.status == 200 and r.headers['content-type'] == 'image/png', i
             from PIL import Image; import io; im = Image.open(io.BytesIO(await r.body())); assert f'{im.width}x{im.height}' == i['sizes'], (i, im.size)
         cdp = await ctx.new_cdp_session(pg); await cdp.send('Page.enable'); am = await cdp.send('Page.getAppManifest')
-        assert not am.get('errors') and am['url'].endswith('manifest.webmanifest') and len(json.loads(am['data'])['icons']) == 3, am
+        assert not am.get('errors') and am['url'].endswith('manifest.webmanifest') and len(json.loads(am['data'])['icons']) == 4, am
         await b.close()
     srv.shutdown(); assert not errs, errs; print('OK  (manifest + icons verified; install itself: test on a phone)')
 asyncio.run(main())
