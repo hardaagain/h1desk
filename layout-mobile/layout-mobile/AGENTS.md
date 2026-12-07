@@ -7,7 +7,8 @@ Edit `src/`, never `dist/`. Read only the files your task needs (tables below).
 - `python3 build.py`: build (file order = `manifest.json`).
 - `python3 tests/smoke.py`: demo mode. Opens every page, adds trades with an image, checks the ports and the Settings sheet. Must print `OK`.
 - `python3 tests/data.py`: Supabase mode against `tests/mock-supabase.js` (no network): sign-up, writes, reload, delete, failure + retry, sign-out, and a check that the real vendored supabase-js has every method the app calls. Must print `OK`.
-- Both need `pip install playwright pillow && playwright install chromium`. They build into `dist-test/` and never touch a real project.
+- `python3 tests/pwa.py`: manifest and icons load with the right type and size. It cannot prove the install prompt (headless Chrome does not compute it): check on a phone.
+- All three need `pip install playwright pillow && playwright install chromium`. They build into `dist-test/` and never touch a real project.
 - New file: add its path to `manifest.json` (css list, or js list). Order matters: CSS cascade, script order.
 
 ## Task to file
@@ -28,6 +29,7 @@ Edit `src/`, never `dist/`. Read only the files your task needs (tables below).
 | Playbook: cards / modal / actions | `playbook.css`+`js/list.js` / `playbook-overlays.css`+`js/modal.js` / `playbook-actions.*`+`js/selection.js`,`js/delete.js` |
 | Analytics: charts / album picker / tabs | `js/charts.js` / `js/album-picker.js` / `js/tabs.js` (+ `analytics.css`) |
 
+| app name, colors, home-screen icon | `src/pwa/manifest.webmanifest`, `src/pwa/icons/`, `tools/make_icons.py` |
 | login, session, sign-out row | `src/data/auth.js`, `auth.css`, `auth.html` |
 | what is saved where, sync, images | `src/data/store.js` |
 | database tables, RLS, bucket | `supabase/schema.sql` |
@@ -66,6 +68,13 @@ Both values are public by design (they are written into `dist/index.html`). Safe
 **Flow**: page loads covered by the login gate (`#auth`), then `Data.load(user)` reads albums, trades, playbook items, signs image urls (24 h), calls `Journal.hydrate` and `Playbook.hydrate`. After that every page change fires `Journal.onChange` / `Playbook.onChange`, the store takes a snapshot, compares it with what it last wrote and sends only the difference (upsert, delete) 0.7 s later. Failures show the banner `#data-banner` and retry with backoff. Images: new `blob:` images are uploaded to the private bucket `media` as `<user id>/<uuid>.<ext>`; files no row points to are removed.
 **Row identity**: album id = `A[i][2]` (Journal), trade id = `T[i][4].id`, both kept on edit; Playbook ids come from `uid()`. Never drop them when you rebuild an entry, or the store will insert a duplicate and delete the old row.
 **Not covered yet**: no realtime (a change on another device shows after reload), last write wins per row, signed image urls last 24 h (reload refreshes), images are not downscaled (8 MB cap, bigger ones are skipped with a banner), `trades.pnl` exists but nothing writes it (Overview/Analytics use R x 100).
+
+## Install to home screen (PWA)
+`build.py` copies `src/pwa/` (manifest + icons) to the root of `dist/`; the head tags are in `src/index.template.html`. No service worker on purpose: the app needs the network anyway, and a cache would show stale builds after a deploy.
+- **Change the icon**: `python3 tools/make_icons.py my-icon.png` (square, 512 px or more, 1024 best; needs Pillow, run locally), then commit `src/pwa/icons/*`. Without an argument it redraws the placeholder.
+- **Change the name / colors**: `name`, `short_name` in `src/pwa/manifest.webmanifest`, plus `<title>` and `apple-mobile-web-app-title` in the template. `theme_color` / `background_color` = `#000000` (the bezel).
+- **Install**: Android Chrome menu, "Install app" (or "Add to Home screen"). iPhone Safari: Share, "Add to Home Screen".
+- An installed icon does not refresh by itself: remove the app from the home screen and add it again.
 
 ## JS fragments (important)
 `src/journal/js/*`, `src/playbook/js/*`, `src/analytics/js/*` are **slices of one closure per page**. `build.py` wraps them in one `(function () { ... })();`.
