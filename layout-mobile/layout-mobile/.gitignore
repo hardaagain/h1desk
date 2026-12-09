@@ -1,0 +1,5 @@
+dist/
+dist-test/
+.env
+__pycache__/
+*.pyc

@@ -30,6 +30,8 @@ Edit `src/`, never `dist/`. Read only the files your task needs (tables below).
 | Analytics: charts / album picker / tabs | `js/charts.js` / `js/album-picker.js` / `js/tabs.js` (+ `analytics.css`) |
 
 | app name, colors, home-screen icon | `src/pwa/manifest.webmanifest`, `src/pwa/icons/`, `tools/make_icons.py` |
+| font of the whole app (Geist), digits | `src/layout/fonts.css` (`--font`), `src/fonts/` |
+| any UI text | English only, see "Typography and language" |
 | login, session, sign-out row | `src/data/auth.js`, `auth.css`, `auth.html` |
 | what is saved where, sync, images | `src/data/store.js` |
 | database tables, RLS, bucket | `supabase/schema.sql` |
@@ -71,17 +73,23 @@ Both values are public by design (they are written into `dist/index.html`). Safe
 
 ## Install to home screen (PWA)
 `build.py` copies `src/pwa/` (manifest + icons) to the root of `dist/`; the head tags are in `src/index.template.html`. No service worker on purpose: the app needs the network anyway, and a cache would show stale builds after a deploy.
-- **Icons** in `src/pwa/icons/` are the real ones (made by the owner): `icon-192/512` (any, rounded art with transparent corners), `icon-maskable-192/512` (full-bleed, for Android adaptive shapes), `apple-touch-icon` (180, full-bleed, no transparency), `favicon-32`. To replace them from one square PNG (512 px or more, 1024 best): `python3 tools/make_icons.py my-icon.png` (needs Pillow, run locally, **overwrites all of them**), then commit `src/pwa/icons/*`. `--placeholder` draws a grid instead.
+- **Icons** in `src/pwa/icons/` are generated, do not edit them by hand: `python3 tools/darken_icons.py [0-1]` (default 0.65; needs Pillow) reads the owner's originals in `tools/icons-original/` (`icon-192/512` any, `icon-maskable-192/512` full-bleed for Android, `apple-touch-icon` 180 full-bleed, `favicon-32`), darkens the dark tones, keeps the white bars, and writes `src/pwa/icons/`. 0 = original, 1 = darkest. Commit the output.
+- **Replace the artwork** from one square PNG (512 px or more, 1024 best): `python3 tools/make_icons.py my-icon.png` (overwrites all icons, no darkening; also copy your files into `tools/icons-original/` if you want `darken_icons.py` to keep working on them).
 - **Change the name / colors**: `name`, `short_name` in `src/pwa/manifest.webmanifest`, plus `<title>` and `apple-mobile-web-app-title` in the template. `theme_color` / `background_color` = `#000000` (the bezel).
 - **Install**: Android Chrome menu, "Install app" (or "Add to Home screen"). iPhone Safari: Share, "Add to Home Screen".
 - An installed icon does not refresh by itself: remove the app from the home screen and add it again.
 
+## Typography and language
+- **One font for the whole app: Geist** (variable weight, latin, OFL license). `src/layout/fonts.css` defines `--font`; every component CSS uses `font-family:var(--font)` (never write `system-ui` again). `build.py` inlines the woff2 as base64 into `index.html`, so there is no extra request and it works from `file://` too (an external font file is blocked by CORS there). Digits are tabular (`font-variant-numeric`) so P&L and R columns line up. Latin only: other scripts fall back to `system-ui`.
+- **Change the font**: drop another woff2 into `src/fonts/`, then in `src/layout/fonts.css` change the file name after `@font:` and the family in `--font`. Candidates already checked in the real UI (no layout break): Inter, Manrope, DM Sans (`@fontsource-variable/<name>` on npm, `files/<name>-latin-wght-normal.woff2`).
+- **Language: the whole UI is English.** No mixed languages: labels, errors, banners, confirm dialogs, aria-labels. Strings live next to their code (`src/settings/settings.js`, `src/data/auth.js`, `src/data/store.js`, the page `.html` files).
+
 ## Login screen (`src/data/auth.*`)
-Apple-style: brand, segmented control (Masuk / Daftar), one inset group with the two fields, pill button. Rules it follows, keep them when you edit:
-- Labels are always visible (never placeholder-only). Errors are specific, sit under the fields in `#au-err` (`role="alert"`), mark the field (`aria-invalid`) and move focus to it. Messages are mapped in `friendly()` (Supabase codes to Indonesian).
+Built from the app's own pieces so it looks like the rest: the bezel + panel frame, the modal's segmented control (Sign in / Sign up), the modal's field style (label above, dark box) and pill buttons (white = main, outlined = other). Rules it follows, keep them when you edit:
+- Labels are always visible (never placeholder-only). Errors are specific, sit under the fields in `#au-err` (`role="alert"`), mark the field (`aria-invalid`) and move focus to it. The Settings row "Sign out" is its own group at the bottom of the sheet (reach it by pulling the sheet to full). Messages are mapped in `friendly()` (Supabase codes to plain English).
 - Password managers and paste work (`autocomplete` switches between `current-password` and `new-password`; nothing blocks paste). Show/hide password is a real button with `aria-pressed`.
 - Inputs are 16 px (iOS does not zoom), touch targets are at least 44 px, keyboard open = the screen scrolls instead of hiding the button (`visualViewport`).
-- Motion is transform + opacity only; reduced motion = cross-fade. States: normal, busy (spinner in the button), `au-load` (restoring the session), `au-retry` (data load failed: "Coba lagi" / "Keluar").
+- Motion is transform + opacity only; reduced motion = cross-fade. States: normal, busy (spinner in the button), `au-load` (restoring the session), `au-retry` (data load failed: "Try again" / "Sign out").
 - Test ids used by `tests/data.py`: `#au-e` `#au-p` `#au-go` `#au-in` `#au-up` `#au-eye` `#au-err` `#au-out` `#auth`.
 
 ## JS fragments (important)
@@ -107,6 +115,7 @@ Keep the naming of the original repo: `NAME.css` (shared), `NAME.mobile.css`, `N
 ### CSS (cascade order)
 | File | What |
 |---|---|
+| `src/layout/fonts.css` | the one font of the app: Geist (variable weight, latin, self-hosted in src/fonts, inlined into index.html by build.py: no extra request, works from file:// too). Change the look of the whole app here via --font. |
 | `src/layout/layout.css` | app shell: bezel, panel, page container (shared) |
 | `src/layout/layout.mobile.css` | mobile shell: sizes, safe areas |
 | `src/nav-bar/nav-bar.css` | bottom nav bar + settings button (shared) |
@@ -125,7 +134,7 @@ Keep the naming of the original repo: `NAME.css` (shared), `NAME.mobile.css`, `N
 | `src/analytics/analytics.css` | Analytics page: win rate, equity, calendar, album picker |
 | `src/settings/settings.css` | Settings sheet content (#st) |
 | `src/app/page-transition.css` | page transition: panel clip + ghost layer of the outgoing page |
-| `src/data/auth.css` | login screen (Apple-style: brand, segmented control, inset grouped fields, pill button) + sync banner |
+| `src/data/auth.css` | login screen, built from the app's own pieces: the bezel + panel frame, the modal's segmented control, inputs and pill buttons. Plus the sync banner. |
 ### HTML (inlined by the template, `src/index.template.html`)
 | File | What |
 |---|---|
@@ -174,4 +183,4 @@ Keep the naming of the original repo: `NAME.css` (shared), `NAME.mobile.css`, `N
 | `src/app/pages.js` | Pages.show(i): router + page transition (ghost of old page leaves, new page enters; WAAPI transform/opacity) |
 | `src/app/nav-init.js` | NavInit('m'): mounts the nav, calls Pages.show on change |
 | `src/data/store.js` | Supabase store. Data.load(user) fills the pages, then every change is written behind the scenes: snapshot of the pages vs what was last written, only the difference goes out. Images go to Storage. |
-| `src/data/auth.js` | login gate (Supabase Auth, email + password): validation, friendly errors, show/hide password, session restore, "Keluar" row in Settings. Does nothing when Data.on is false. |
+| `src/data/auth.js` | login gate (Supabase Auth, email + password): validation, friendly errors, show/hide password, session restore, "Sign out" row in Settings. Does nothing when Data.on is false. |

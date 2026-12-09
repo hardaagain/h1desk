@@ -1,63 +1,66 @@
-/* src/data/auth.css — login screen (Apple-style: brand, segmented control, inset grouped fields, pill button) + sync banner */
-#auth{position:fixed;left:0;right:0;top:0;height:var(--vh,100%);z-index:100;overflow-y:auto;overscroll-behavior:contain;display:flex;
-  padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));
-  background:radial-gradient(120% 60% at 50% 0%,#1d1d1d 0%,#0c0c0c 52%,#000 100%),#000;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+/* src/data/auth.css — login screen, built from the app's own pieces: the bezel + panel frame, the modal's segmented control, inputs and pill buttons. Plus the sync banner. */
+#auth{position:fixed;left:0;right:0;top:0;height:var(--vh,100%);z-index:100;background:var(--bezel);color:var(--fg);font-family:var(--font);-webkit-text-size-adjust:100%;
+  padding:max(var(--bezel-size),env(safe-area-inset-top)) max(var(--bezel-size),env(safe-area-inset-right)) max(var(--bezel-size),env(safe-area-inset-bottom)) max(var(--bezel-size),env(safe-area-inset-left))}
 #auth[hidden]{display:none}
+.au-panel{height:100%;display:flex;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:24px;background:var(--panel);border:1px solid var(--panel-edge);border-radius:var(--panel-radius)}
+.au-panel::-webkit-scrollbar{display:none}
 .au-card{width:min(360px,100%);margin:auto;display:flex;flex-direction:column;gap:28px}
+
 .au-brand{display:flex;flex-direction:column;align-items:center;text-align:center}
-.au-logo{width:76px;height:76px;margin-bottom:20px;filter:drop-shadow(0 12px 24px rgb(0 0 0/.55))}
-.au-title{margin:0;font-size:28px;line-height:1.1;font-weight:600;letter-spacing:-.02em}
-.au-sub{margin:8px 0 0;font-size:15px;line-height:1.4;letter-spacing:.005em;color:var(--muted)}
+.au-logo{width:72px;height:72px;margin-bottom:18px;filter:drop-shadow(0 10px 22px rgb(0 0 0/.55))}
+.au-title{margin:0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-.02em}
+.au-sub{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--muted)}
 .au-body{display:flex;flex-direction:column;gap:16px}
-.au-wait{display:none;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:15px}
+.au-wait{display:none;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:14px}
 #auth.au-load .au-body,#auth.au-load .au-sub{display:none}#auth.au-load .au-wait{display:flex}
 
-/* segmented control: the thumb is one element that slides (transform only) */
-.au-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:14px;background:#151515;border:1px solid rgb(255 255 255/.1)}
-.au-thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:11px;background:#3b3b3b;box-shadow:0 1px 3px rgb(0 0 0/.55),inset 0 1px 0 rgb(255 255 255/.08);transition:transform .38s cubic-bezier(.32,.72,0,1)}
+/* segmented control = the modal's (.jm-seg): pill, 4px padding, soft grey thumb that slides */
+.au-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:24px;background:#1a1a1a;border:1px solid rgb(255 255 255/.1)}
+.au-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/2);border-radius:20px;background:rgb(255 255 255/.14);transition:transform .4s cubic-bezier(.22,1,.36,1)}
 #auth[data-mode=up] .au-thumb{transform:translateX(100%)}
-.au-seg button{position:relative;z-index:1;appearance:none;border:0;background:none;height:44px;border-radius:11px;font:inherit;font-size:15px;font-weight:600;letter-spacing:.01em;color:var(--muted);cursor:pointer;outline:0;transition:color .25s}
-.au-seg button[aria-pressed=true]{color:#fff}
-.au-seg button:active{transform:scale(.97)}
-.au-seg button:focus-visible,.au-go:focus-visible,.au-out:focus-visible,.au-eye:focus-visible{box-shadow:0 0 0 2px #fff}
+.au-seg button{position:relative;z-index:1;appearance:none;height:40px;border:0;border-radius:20px;background:none;color:#8c8c8c;font:inherit;font-size:14px;font-weight:500;line-height:1;cursor:pointer;outline:0;transition:color .25s}
+.au-seg button[aria-pressed=true]{color:#f2f2f2}
+.au-seg button:focus-visible,.au-go:focus-visible,.au-out:focus-visible,.au-eye:focus-visible{box-shadow:0 0 0 2px rgb(255 255 255/.5)}
 
-/* inset grouped fields: one container, hairline between rows, label always visible */
-.au-fields{border-radius:16px;background:#141414;border:1px solid rgb(255 255 255/.12);overflow:hidden}
-.au-row{display:flex;align-items:center;gap:8px;min-height:54px;padding:0 4px 0 16px;transition:box-shadow .2s,background-color .2s}
-.au-row+.au-row{border-top:1px solid rgb(255 255 255/.1)}
-.au-row label{flex:0 0 82px;font-size:15px;letter-spacing:.005em;color:var(--muted)}
-.au-row input{flex:1;min-width:0;height:54px;padding:0;background:none;border:0;outline:0;border-radius:0;color:var(--fg);font:inherit;font-size:16px;letter-spacing:0;caret-color:#fff}
-.au-row input::placeholder{color:transparent}
-.au-row:focus-within{background:#1a1a1a;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.6)}
-.au-row.bad{box-shadow:inset 0 0 0 1.5px #ff6961}
-.au-row input:-webkit-autofill{-webkit-text-fill-color:var(--fg);box-shadow:0 0 0 100px #141414 inset;transition:background-color 9999s}
-.au-eye{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;appearance:none;border:0;background:none;border-radius:12px;color:var(--muted);cursor:pointer;outline:0;transition:color .2s,transform .1s}
-.au-eye:active{transform:scale(.9);color:#fff}
-.au-eye svg{width:22px;height:22px}.au-e2{display:none}
+/* fields = the modal's (.jm-in + .jm-l): label above, dark box, hairline border */
+.au-fields{display:flex;flex-direction:column;gap:14px}
+.au-field label{display:block;margin:0 0 6px 2px;color:#8c8c8c;font-size:12px}
+.au-pw{position:relative}
+.au-field input{box-sizing:border-box;width:100%;height:48px;padding:0 14px;appearance:none;-webkit-appearance:none;border-radius:12px;background:#1a1a1a;border:1px solid rgb(255 255 255/.1);color:#f2f2f2;font:inherit;font-size:16px;caret-color:#fff;outline:0;transition:border-color .2s,box-shadow .2s}
+.au-field input::placeholder{color:#808080}
+.au-pw input{padding-right:50px}
+.au-field input:focus{border-color:rgb(255 255 255/.45);box-shadow:0 0 0 3px rgb(255 255 255/.07)}
+.au-field.bad input{border-color:#e24b4a;box-shadow:0 0 0 3px rgb(226 75 74/.16)}
+.au-field input:-webkit-autofill{-webkit-text-fill-color:#f2f2f2;box-shadow:0 0 0 100px #1a1a1a inset;transition:background-color 9999s}
+.au-eye{position:absolute;right:2px;top:2px;width:44px;height:44px;display:grid;place-items:center;appearance:none;border:0;background:none;border-radius:10px;color:#8c8c8c;cursor:pointer;outline:0;transition:color .2s,transform .1s}
+.au-eye:active{transform:scale(.9);color:#f2f2f2}
+.au-eye svg{width:20px;height:20px}.au-e2{display:none}
 .au-eye[aria-pressed=true] .au-e1{display:none}.au-eye[aria-pressed=true] .au-e2{display:inline}
 .au-fields.shake{animation:au-shake .42s cubic-bezier(.36,.07,.19,.97)}
 @keyframes au-shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 
-/* message line: hint, error or info. Space is reserved so nothing jumps */
-.au-msg{margin:-4px 4px 0;min-height:20px;font-size:13px;line-height:20px;letter-spacing:.01em;color:var(--muted)}
-.au-msg.err{color:#ff6961}.au-msg.ok{color:#7ee2a8}
+/* one reserved line for hint / error / info, so nothing jumps */
+.au-msg{margin:-4px 2px 0;min-height:18px;font-size:12px;line-height:18px;color:#8c8c8c}
+.au-msg.err{color:#ff6f6d}.au-msg.ok{color:#7ee2a8}
 
-.au-go{position:relative;display:grid;place-items:center;height:54px;border-radius:27px;appearance:none;border:0;background:#f2f2f2;color:#111;font:inherit;font-size:16px;font-weight:600;letter-spacing:.01em;cursor:pointer;outline:0;transition:transform .5s cubic-bezier(.34,1.56,.64,1),opacity .2s}
-.au-go:active{transform:scale(.97);transition-duration:.1s}
+/* buttons = the modal's: white pill for the main action (.pri), outlined pill for the other */
+.au-go,.au-out{position:relative;display:grid;place-items:center;appearance:none;border:1px solid #f2f2f2;font:inherit;font-weight:600;cursor:pointer;outline:0;transition:transform .4s cubic-bezier(.34,1.56,.64,1),background .2s,border-color .2s}
+.au-go{height:48px;border-radius:24px;background:#f2f2f2;color:#111;font-size:15px}
+.au-go:active{transform:scale(.97);background:#b0b0b0;border-color:#b0b0b0;transition-duration:.08s}
 .au-go:disabled{cursor:default}
 .au-go .au-spin{position:absolute;display:none;border-color:rgb(17 17 17/.25);border-top-color:#111}
 #auth.au-busy .au-go .au-lbl{visibility:hidden}#auth.au-busy .au-go .au-spin{display:block}
-.au-out{display:none;appearance:none;border:0;background:none;height:44px;font:inherit;font-size:15px;color:var(--muted);cursor:pointer;outline:0;border-radius:12px}
-#auth.au-retry .au-msg{text-align:center}#auth.au-retry .au-seg,#auth.au-retry .au-fields{display:none}#auth.au-retry .au-out{display:block}
+.au-out{display:none;height:44px;border-radius:22px;border-color:rgb(255 255 255/.12);background:#1a1a1a;color:#f2f2f2;font-size:14px;font-weight:500}
+.au-out:active{transform:scale(.97);background:rgb(255 255 255/.18);border-color:rgb(255 255 255/.4);transition-duration:.08s}
+#auth.au-retry .au-seg,#auth.au-retry .au-fields{display:none}#auth.au-retry .au-out{display:grid}#auth.au-retry .au-msg{text-align:center}
 .au-spin{width:20px;height:20px;border-radius:50%;border:2px solid rgb(255 255 255/.18);border-top-color:#fff;animation:au-spin .8s linear infinite}
 @keyframes au-spin{to{transform:rotate(360deg)}}
 
-/* entrance: brand first, form right after. transform + opacity only */
 #auth:not([hidden]) .au-card>*{animation:au-up .6s cubic-bezier(.32,.72,0,1) both}
 #auth:not([hidden]) .au-card>:nth-child(n+2){animation-delay:70ms}
 @keyframes au-up{from{opacity:0;transform:translateY(14px)}}
 
-#data-banner{position:fixed;z-index:90;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);padding:8px 14px;border-radius:999px;background:rgb(30 30 30/.96);border:1px solid rgb(255 255 255/.14);color:var(--fg);font:13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+#data-banner{position:fixed;z-index:90;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);padding:8px 14px;border-radius:999px;background:rgb(30 30 30/.96);border:1px solid rgb(255 255 255/.14);color:var(--fg);font:13px/1.3 var(--font);text-align:center}
 #data-banner[hidden]{display:none}
 
 @media (prefers-reduced-motion:reduce){
@@ -66,5 +69,5 @@
   .au-fields.shake{animation:none}.au-spin{animation-duration:1.4s!important}
   @keyframes au-fade{from{opacity:0}}
 }
-@media (prefers-contrast:more){.au-fields,.au-seg{border-color:#fff}.au-row+.au-row{border-top-color:#fff}.au-sub,.au-row label{color:#fff}}
-@media (max-height:560px){.au-card{gap:18px}.au-logo{width:56px;height:56px;margin-bottom:12px}}
+@media (prefers-contrast:more){.au-seg,.au-field input{border-color:#fff}.au-sub,.au-field label,.au-msg{color:#fff}}
+@media (max-height:560px){.au-card{gap:18px}.au-logo{width:52px;height:52px;margin-bottom:10px}.au-panel{padding:16px}}

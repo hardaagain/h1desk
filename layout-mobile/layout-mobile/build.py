@@ -27,6 +27,7 @@ if ON:                                                              # the key is
 
 css = '\n\n'.join(rd(p) for p in M['css'])
 js = '\n\n'.join(rd(x) if isinstance(x, str) else '(function () {\n' + '\n'.join(rd(p) for p in x['parts']) + '\n})();' for x in M['js'])
+css = re.sub(r'@font:([\w.-]+)', lambda m: 'data:font/woff2;base64,' + base64.b64encode((R / 'src/fonts' / m.group(1)).read_bytes()).decode(), css)   # fonts are inlined: one file, works from file:// too
 html = re.sub(r'<!--@include (\S+)-->', lambda m: rd(m.group(1)), rd(M['template']))
 env_js = ('window.__ENV = ' + json.dumps({'url': URL, 'key': KEY}).replace('</', '<\\/') + ';') if ON else ''
 html = html.replace('/*@css*/', css).replace('/*@env*/', env_js).replace('/*@js*/', js)

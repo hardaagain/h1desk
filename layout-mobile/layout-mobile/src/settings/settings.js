@@ -1,6 +1,6 @@
 /* src/settings/settings.js — Settings sheet content: account, sync, reload, background */
 /* SETTINGS content (beta): fills the empty .sh-body of the sheet.
-   shortcut: Sync = Data.flush() when Supabase is on, else simulated (1.2 s), Akun is a stub (press feedback only), upgrade both when the real screens/API exist. */
+   shortcut: Sync = Data.flush() when Supabase is on, else simulated (1.2 s), Account is a stub (press feedback only), upgrade both when the real screens/API exist. */
 (function () {
   const IC = {
     user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
@@ -20,15 +20,15 @@
   const pill = t => '<span class="pl">' + t + '</span>';
   const body = document.querySelector('.sh-body');
   body.innerHTML = '<div id="st">'
-    + '<section><h3 class="gl">Akun</h3><div class="grp">' + row('acc', 'user', 'Akun settings', 'Profil &amp; keamanan', chv) + '</div></section>'
+    + '<section><h3 class="gl">Account</h3><div class="grp">' + row('acc', 'user', 'Account settings', 'Profile &amp; security', chv) + '</div></section>'
     + '<section><h3 class="gl">Data</h3><div class="grp">'
-    + row('sync', 'cloud', 'Sync', 'Belum pernah sync', pill('Sync') + '<span class="sp" aria-hidden="true"></span>')
-    + row('reload', 'reload', 'Reload', 'Muat ulang halaman', pill('Reload'))
+    + row('sync', 'cloud', 'Sync', 'Never synced', pill('Sync') + '<span class="sp" aria-hidden="true"></span>')
+    + row('reload', 'reload', 'Reload', 'Reload the page', pill('Reload'))
     + '</div></section>'
-    + '<section><h3 class="gl">Tampilan</h3><div class="grp">'
-    + '<div class="pw"><button class="pre" id="st-bg" type="button" aria-label="Pilih gambar background"><span class="em">' + svg('image') + '<span>Pilih gambar</span></span><span class="bd">' + svg('image') + 'Ganti</span></button></div>'
+    + '<section><h3 class="gl">Appearance</h3><div class="grp">'
+    + '<div class="pw"><button class="pre" id="st-bg" type="button" aria-label="Choose a background image"><span class="em">' + svg('image') + '<span>Choose image</span></span><span class="bd">' + svg('image') + 'Change</span></button></div>'
     + '<div class="cap" id="st-bn">Default</div>'
-    + row('bgx', 'trash', 'Hapus background', 'Kembali ke default', '')
+    + row('bgx', 'trash', 'Remove background', 'Back to default', '')
     + '</div><input id="st-file" type="file" accept="image/*" hidden></section></div>';
 
   // background: user picks an image -> shrunk to 1600px JPEG -> <body> background, saved in localStorage (if it fits)
@@ -42,7 +42,7 @@
     bg.style.backgroundImage = v;
     bg.classList.toggle('has', !!u);
     bgx.hidden = !u;
-    cap.textContent = u ? (note || 'Gambar kustom') : 'Default';
+    cap.textContent = u ? (note || 'Custom image') : 'Default';
   };
   const fit = f => new Promise((ok, no) => {
     const r = new FileReader();
@@ -64,7 +64,7 @@
   file.addEventListener('change', () => {
     const f = file.files[0]; file.value = '';
     if (!f) return;
-    fit(f).then(u => apply(u, save(u) ? '' : 'Dipakai sesi ini, terlalu besar buat disimpan'), () => { cap.textContent = 'Gagal baca gambar'; });
+    fit(f).then(u => apply(u, save(u) ? '' : 'Used for this session only, too large to save'), () => { cap.textContent = 'Couldn\'t read the image'; });
   });
   bgx.addEventListener('click', () => { save(null); apply(null); });
   apply(load());
@@ -76,8 +76,8 @@
   let busy = false;
   sync.addEventListener('click', () => {
     if (busy) return;
-    busy = true; sync.classList.add('busy'); ss.textContent = 'Menyinkronkan…';
-    (window.Data && Data.on ? Data.flush() : new Promise(r => setTimeout(r, 1200))).then(() => 'Terakhir sync ', () => 'Gagal sync ').then(t => {
+    busy = true; sync.classList.add('busy'); ss.textContent = 'Syncing…';
+    (window.Data && Data.on ? Data.flush() : new Promise(r => setTimeout(r, 1200))).then(() => 'Last synced ', () => 'Sync failed ').then(t => {
       const d = new Date(), p = n => String(n).padStart(2, '0');
       busy = false; sync.classList.remove('busy'); ss.textContent = t + p(d.getHours()) + ':' + p(d.getMinutes());
     });

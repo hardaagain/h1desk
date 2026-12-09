@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install test: the manifest and every icon load with the right type and size, and Chrome parses the manifest without errors.
+"""Install + font test: the manifest and every icon load with the right type and size, Chrome parses the manifest without errors, and the self-hosted font really loads and is used (tabular digits on).
 Not covered: the real install prompt (headless Chrome does not compute it; Page.getInstallabilityErrors returns [] even for a broken manifest). Check on a phone. Needs: pip install playwright pillow && playwright install chromium."""
 import asyncio, functools, http.server, json, os, pathlib, subprocess, sys, threading
 from playwright.async_api import async_playwright
@@ -26,6 +26,12 @@ async def main():
             from PIL import Image; import io; im = Image.open(io.BytesIO(await r.body())); assert f'{im.width}x{im.height}' == i['sizes'], (i, im.size)
         cdp = await ctx.new_cdp_session(pg); await cdp.send('Page.enable'); am = await cdp.send('Page.getAppManifest')
         assert not am.get('errors') and am['url'].endswith('manifest.webmanifest') and len(json.loads(am['data'])['icons']) == 4, am
+        f = await pg.evaluate("""async()=>{await document.fonts.ready;
+          const w=t=>{const s=document.createElement('span');s.textContent=t;s.style.cssText='position:absolute;visibility:hidden;font-size:20px';document.body.append(s);const r=s.getBoundingClientRect().width;s.remove();return r};
+          return {check:document.fonts.check('600 16px Geist'), faces:[...document.fonts].filter(x=>x.family.includes('Geist')).map(x=>x.status),
+                  used:getComputedStyle(document.querySelector('.panel')).fontFamily, tab:[w('1111'),w('0000'),w('8888')]}}""")
+        assert f['check'] and 'loaded' in f['faces'] and 'Geist' in f['used'], f
+        assert abs(f['tab'][0] - f['tab'][1]) < .01 and abs(f['tab'][1] - f['tab'][2]) < .01, ('digits are not tabular', f['tab'])
         await b.close()
     srv.shutdown(); assert not errs, errs; print('OK  (manifest + icons verified; install itself: test on a phone)')
 asyncio.run(main())

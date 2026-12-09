@@ -1,0 +1,4 @@
+/* src/layout/fonts.css — the one font of the app: Geist (variable weight, latin, self-hosted in src/fonts, inlined into index.html by build.py: no extra request, works from file:// too). Change the look of the whole app here via --font. */
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("@font:geist-latin-wght-normal.woff2") format("woff2"); }
+:root { --font: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { font-family: var(--font); font-variant-numeric: tabular-nums; }   /* tabular digits: P&L and R columns line up */

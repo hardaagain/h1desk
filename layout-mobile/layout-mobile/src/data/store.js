@@ -24,7 +24,7 @@
 
   async function upload(src) {
     const blob = await (await fetch(src)).blob();
-    if (blob.size > MAX) throw new Error('Gambar lebih dari 8 MB');
+    if (blob.size > MAX) throw new Error('Image is larger than 8 MB');
     const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg').replace(/[^a-z0-9]/g, '');
     const path = me + '/' + uid() + '.' + ext;                                // first folder = user id, the Storage policy checks it
     ok(await Db.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, cacheControl: '31536000' }));
@@ -35,7 +35,7 @@
     if (!ready) return;
     for (const src of new Set(rows().srcs)) {
       if (!src.startsWith('blob:') || pathOf.has(src) || bad.has(src)) continue;
-      try { pathOf.set(src, await upload(src)); } catch (e) { bad.add(src); banner('Gambar gagal diunggah: ' + (e.message || e)); }
+      try { pathOf.set(src, await upload(src)); } catch (e) { bad.add(src); banner('Image upload failed: ' + (e.message || e)); }
     }
     const s = rows(), a = diff('albums', s.albums), t = diff('trades', s.trades), p = diff('items', s.items);
     if (a.up.length) ok(await Db.from('albums').upsert(a.up, { onConflict: 'id' }));          // albums first (trades point to them)
@@ -54,7 +54,7 @@
     clearTimeout(timer);
     const p = chain.then(run);
     chain = p.then(() => { fails = 0; if (!bad.size) banner(''); },
-      e => { fails++; console.error(e); banner('Gagal sinkron, mencoba lagi…'); timer = setTimeout(() => flush().catch(() => {}), Math.min(30000, 2000 * 2 ** fails)); });
+      e => { fails++; console.error(e); banner('Sync failed, retrying…'); timer = setTimeout(() => flush().catch(() => {}), Math.min(30000, 2000 * 2 ** fails)); });
     return p;
   };
   const sched = () => { clearTimeout(timer); timer = setTimeout(() => flush().catch(() => {}), 700); };

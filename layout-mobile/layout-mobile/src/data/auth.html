@@ -1,34 +1,38 @@
 <div id="auth" hidden role="dialog" aria-modal="true" aria-labelledby="au-t" data-mode="in">
-    <form class="au-card" id="au-f" novalidate>
-      <div class="au-brand">
-        <img class="au-logo" src="icons/icon-192.png" width="76" height="76" alt="" decoding="async">
-        <h1 class="au-title" id="au-t">Selamat datang</h1>
-        <p class="au-sub" id="au-s">Masuk untuk membuka jurnalmu.</p>
-      </div>
-      <div class="au-wait" role="status"><span class="au-spin" aria-hidden="true"></span><span>Memuat data…</span></div>
-      <div class="au-body">
-        <div class="au-seg" role="group" aria-label="Masuk atau daftar">
-          <span class="au-thumb" aria-hidden="true"></span>
-          <button type="button" id="au-in" aria-pressed="true">Masuk</button>
-          <button type="button" id="au-up" aria-pressed="false">Daftar</button>
+    <div class="au-panel">
+      <form class="au-card" id="au-f" novalidate>
+        <div class="au-brand">
+          <img class="au-logo" src="icons/icon-192.png" width="72" height="72" alt="" decoding="async">
+          <h1 class="au-title" id="au-t">Welcome back</h1>
+          <p class="au-sub" id="au-s">Sign in to your journal.</p>
         </div>
-        <div class="au-fields" id="au-fields">
-          <div class="au-row" id="au-re">
-            <label for="au-e">Email</label>
-            <input id="au-e" type="email" autocomplete="username" inputmode="email" enterkeyhint="next" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="au-err">
+        <div class="au-wait" role="status"><span class="au-spin" aria-hidden="true"></span><span>Loading your data…</span></div>
+        <div class="au-body">
+          <div class="au-seg" role="group" aria-label="Sign in or sign up">
+            <span class="au-thumb" aria-hidden="true"></span>
+            <button type="button" id="au-in" aria-pressed="true">Sign in</button>
+            <button type="button" id="au-up" aria-pressed="false">Sign up</button>
           </div>
-          <div class="au-row" id="au-rp">
-            <label for="au-p">Password</label>
-            <input id="au-p" type="password" autocomplete="current-password" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="au-err">
-            <button type="button" class="au-eye" id="au-eye" aria-label="Tampilkan password" aria-pressed="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="au-e1"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></g><g class="au-e2"><path d="M10.7 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.2 3.1M6.6 6.7A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m3 3 18 18"/></g></svg>
-            </button>
+          <div class="au-fields" id="au-fields">
+            <div class="au-field" id="au-re">
+              <label for="au-e">Email</label>
+              <input id="au-e" type="email" autocomplete="username" inputmode="email" enterkeyhint="next" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="name@email.com" aria-describedby="au-err">
+            </div>
+            <div class="au-field" id="au-rp">
+              <label for="au-p">Password</label>
+              <div class="au-pw">
+                <input id="au-p" type="password" autocomplete="current-password" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Your password" aria-describedby="au-err">
+                <button type="button" class="au-eye" id="au-eye" aria-label="Show password" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="au-e1"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></g><g class="au-e2"><path d="M10.7 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.2 3.1M6.6 6.7A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m3 3 18 18"/></g></svg>
+                </button>
+              </div>
+            </div>
           </div>
+          <p class="au-msg" id="au-err" role="alert"></p>
+          <button class="au-go" id="au-go" type="submit"><span class="au-lbl">Sign in</span><span class="au-spin" aria-hidden="true"></span></button>
+          <button class="au-out" id="au-out" type="button">Sign out</button>
         </div>
-        <p class="au-msg" id="au-err" role="alert"></p>
-        <button class="au-go" id="au-go" type="submit"><span class="au-lbl">Masuk</span><span class="au-spin" aria-hidden="true"></span></button>
-        <button class="au-out" id="au-out" type="button">Keluar</button>
-      </div>
-    </form>
+      </form>
+    </div>
   </div>
   <div id="data-banner" hidden role="status" aria-live="polite"></div>

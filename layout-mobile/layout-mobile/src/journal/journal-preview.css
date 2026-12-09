@@ -1,7 +1,7 @@
 /* src/journal/journal-preview.css — Journal: trade preview (stacked images, swipe) */
 /* preview: tap a trade card. bare rounded images, stacked, swipe to change */
 #pg-journal .item:focus-visible{outline:2px solid rgb(255 255 255/.5);outline-offset:3px;border-radius:16px}
-.jv-root{--xs:4px;--sm:8px;--md:12px;--lg:16px;position:fixed;inset:0;z-index:11;display:grid;place-content:center;justify-items:center;gap:20px;outline:0;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4;
+.jv-root{--xs:4px;--sm:8px;--md:12px;--lg:16px;position:fixed;inset:0;z-index:11;display:grid;place-content:center;justify-items:center;gap:20px;outline:0;color:var(--fg);font-family:var(--font)"Segoe UI",sans-serif;line-height:1.4;
 padding:max(var(--bezel-size),env(safe-area-inset-top)) max(var(--bezel-size),env(safe-area-inset-right)) max(var(--bezel-size),env(safe-area-inset-bottom)) max(var(--bezel-size),env(safe-area-inset-left));
 visibility:hidden;pointer-events:none;transition:visibility 0s .35s}
 .jv-root.open{visibility:visible;pointer-events:auto;transition-delay:0s}

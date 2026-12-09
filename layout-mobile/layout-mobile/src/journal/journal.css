@@ -1,5 +1,5 @@
 /* src/journal/journal.css — Journal page: tabs, trade/album grid, cards */
-#pg-journal{isolation:isolate;--xs:4px;--sm:8px;--md:12px;--lg:16px;--xl:24px;position:relative;min-height:100%;padding:var(--lg) var(--lg) 108px;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4;-webkit-text-size-adjust:100%}
+#pg-journal{isolation:isolate;--xs:4px;--sm:8px;--md:12px;--lg:16px;--xl:24px;position:relative;min-height:100%;padding:var(--lg) var(--lg) 108px;color:var(--fg);font-family:var(--font)"Segoe UI",sans-serif;line-height:1.4;-webkit-text-size-adjust:100%}
 #pg-journal svg.ic{width:1em;height:1em;flex:none;display:block}
 #pg-journal .mut{color:#8c8c8c;font-size:12px}
 #pg-journal .nm{font-size:14px;font-weight:500}

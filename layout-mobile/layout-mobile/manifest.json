@@ -1,6 +1,7 @@
 {
  "template": "src/index.template.html",
  "css": [
+  "src/layout/fonts.css",
   "src/layout/layout.css",
   "src/layout/layout.mobile.css",
   "src/nav-bar/nav-bar.css",

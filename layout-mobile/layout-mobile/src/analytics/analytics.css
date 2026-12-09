@@ -30,7 +30,7 @@
 .an-it.sl{filter:drop-shadow(0 0 10px rgb(255 255 255/.4)) drop-shadow(0 0 22px rgb(255 255 255/.22))}
 @media (prefers-reduced-motion:reduce){.an-th,.an-ct{transition:none}.an-ct.in-l,.an-ct.in-r,.an-ct .an-it{animation:none}}
 
-#pg-analytics{--xs:4px;--sm:8px;--md:12px;--lg:16px;--xl:24px;--up:#5fd38d;--dn:#e24b4a;isolation:isolate;position:relative;min-height:100%;padding:16px 16px 108px;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+#pg-analytics{--xs:4px;--sm:8px;--md:12px;--lg:16px;--xl:24px;--up:#5fd38d;--dn:#e24b4a;isolation:isolate;position:relative;min-height:100%;padding:16px 16px 108px;color:var(--fg);font-family:var(--font)"Segoe UI",sans-serif;line-height:1.4;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 #pg-analytics svg.ic{width:1em;height:1em;flex:none;display:block}
 #pg-analytics [role="tab"],#pg-analytics .an-nv{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;outline:0}
 #pg-analytics .pos{color:var(--up)}
@@ -77,7 +77,7 @@
 .an-sc{position:relative;z-index:1;display:flex;gap:4px;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
 .an-sc::-webkit-scrollbar{display:none}
 .an-sc.one{justify-content:center;overflow-x:hidden}
-.an-ch{appearance:none;flex:none;scroll-snap-align:center;display:flex;align-items:center;gap:4px;height:100%;padding:0 11px;border:0;border-radius:16px;background:none;color:#fff;opacity:.4;font:500 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.an-ch{appearance:none;flex:none;scroll-snap-align:center;display:flex;align-items:center;gap:4px;height:100%;padding:0 11px;border:0;border-radius:16px;background:none;color:#fff;opacity:.4;font:500 12px/1 var(--font);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .an-ch svg.ic{font-size:13px}
 .an-ch:focus-visible{outline:0;box-shadow:inset 0 0 0 2px rgb(255 255 255/.5)}
 @media (prefers-reduced-motion:reduce){.an-win{transition:none}}

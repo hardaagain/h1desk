@@ -4,7 +4,7 @@
    Size follows the nav: --k (scale) and --ts (nav icon tile size) are set in toast.mobile.css / toast.desktop.css. */
 .toast{position:fixed;left:50%;z-index:2;display:flex;align-items:center;justify-content:center;
 padding:calc(9px*var(--k)) calc(14px*var(--k));border-radius:999px;
-color:var(--fg);font-family:system-ui,-apple-system,sans-serif;font-weight:500;font-size:max(11px,calc(13px*var(--k)));line-height:1;white-space:nowrap;pointer-events:none;
+color:var(--fg);font-family:var(--font);font-weight:500;font-size:max(11px,calc(13px*var(--k)));line-height:1;white-space:nowrap;pointer-events:none;
 border:1px solid transparent;
 opacity:0;transform:translate(-50%,0)}
 .t-body{display:flex;align-items:center;gap:calc(8px*var(--k));white-space:nowrap}
