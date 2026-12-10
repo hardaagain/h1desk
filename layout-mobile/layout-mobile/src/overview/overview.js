@@ -51,14 +51,14 @@
       return `<div class="ov-cd ${c}"><span class="ov-tl">${symIcon(t.sym)}</span><div class="ov-tx"><div class="ov-sy">${esc(t.sym)}</div><div class="ov-mut">${ic(sh ? 'short' : 'long')}${sh ? 'Short' : 'Long'}<i>\u00b7</i>${lab(t.d)}</div></div><div class="ov-pn"><div class="ov-pv">${t.pnl ? fm(t.pnl, t.cur) : Money.fmt(0, t.cur)}</div><div class="ov-r">${t.rr ? (t.rr > 0 ? '+' : '\u2212') + Math.abs(t.rr) + 'R' : 'BE'}</div></div></div>`;
     };
     const T = tr.length
-      ? `<div class="ov-it ov-sk${many ? ' multi' : ''}" style="--k:${k++}"${many ? ' role="button" tabindex="0" aria-expanded="false" aria-label="Latest trades. Swipe for the next one, double-tap to see all"' : ''}>${tr.map(card).join('')}</div>`
+      ? `<div class="ov-it ov-sk${many ? ' multi' : ''}" style="--k:${k++}"${many ? ' role="button" tabindex="0" aria-expanded="false" aria-label="Latest trades. Swipe up or down for the next one, double-tap to see all"' : ''}>${tr.map(card).join('')}</div>`
         + (many ? `<div class="ov-it ov-dots" style="--k:${k++}" aria-hidden="true">${tr.map(() => '<i></i>').join('')}</div>` : '')
       : `<div class="ov-it ov-lg ov-em" style="--k:${k++}">No trades yet</div>`;
     pg.innerHTML = `<div class="ov-ct"><div class="ov-it ov-ey" style="--k:0">${ic('bell')}Reminders${notes.length ? `<em>${notes.length}</em>` : ''}</div>${N}</div>
       <div class="ov-ct"><div class="ov-it ov-ey">${ic('book')}Latest trades${tr.length && cu.length === 1 ? `<em class="${net < 0 ? 'neg' : net > 0 ? 'pos' : ''}">${fm(net, cu[0])}</em>` : ''}</div>${T}</div>`;
   }
-  // latest trades = a stack of small cards. Swipe the front card away and the next one comes forward (it goes to the back). Double-tap = fan out into a list, double-tap again = fold back.
-  const H = 60, PK = 10, G = 8, THR = 80;
+  // latest trades = a stack of small cards. Swipe the front card up or down and the next one comes forward (it goes to the back). Double-tap = fan out into a list, double-tap again = fold back.
+  const H = 60, PK = 10, G = 8, THR = 60;
   let open = false, off = 0, drag = null, tapAt = 0, tgl = 0;
   const sk = () => pg.querySelector('.ov-sk.multi');
   function layout() {
@@ -67,7 +67,8 @@
     if (off >= n) off = 0;
     cs.forEach((c, i) => { const p = (i - off + n) % n; c.style.setProperty('--n', p); c.style.setProperty('--p', Math.min(p, 3)); c.classList.toggle('hid', p > 3); });
     s.classList.toggle('open', open); s.setAttribute('aria-expanded', open);
-    s.style.height = (open ? n * H + (n - 1) * G : H + (Math.min(n, 4) - 1) * PK) + 'px';
+    const m = Math.min(n, 4);   // collapsed height = bottom edge of the last visible peeking card
+    s.style.height = (open ? n * H + (n - 1) * G : (m - 1) * PK + H * (1 - .05 * (m - 1))) + 'px';
     pg.querySelectorAll('.ov-dots i').forEach((d, i) => d.classList.toggle('on', i === off));
     const dd = pg.querySelector('.ov-dots'); if (dd) dd.hidden = open;
   }
@@ -78,27 +79,27 @@
   }
   function fling(card, dir) {
     const s = sk(); off = (off + 1) % s.querySelectorAll('.ov-cd').length;
-    card.style.zIndex = 20; card.style.transition = 'transform .3s cubic-bezier(.32,.72,0,1),opacity .3s'; card.style.transform = `translateX(${dir * 120}%) rotate(${dir * 9}deg)`; card.style.opacity = 0;
+    card.style.zIndex = 20; card.style.transition = 'transform .3s cubic-bezier(.32,.72,0,1),opacity .3s'; card.style.transform = `translateY(${dir * 80}px) scale(.96)`; card.style.opacity = 0;
     layout();
     setTimeout(() => { card.style.transition = 'none'; card.style.transform = ''; card.style.zIndex = ''; void card.offsetWidth; card.style.transition = ''; card.style.opacity = ''; }, 300);   // snap to the back, fade in there
   }
   pg.addEventListener('pointerdown', e => {
     const s = e.target.closest('.ov-sk.multi'); if (!s || !e.isPrimary) return;
-    drag = { s, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, moved: false, card: open ? null : front(s) };
+    drag = { s, x: e.clientX, y: e.clientY, t: performance.now(), dy: 0, moved: false, card: open ? null : front(s) };
     try { s.setPointerCapture(e.pointerId); } catch (_) {}
   });
   pg.addEventListener('pointermove', e => {
     if (!drag) return;
-    const dx = e.clientX - drag.x; drag.dx = dx;
-    if (Math.abs(dx) > 6 || Math.abs(e.clientY - drag.y) > 6) drag.moved = true;
-    if (drag.card && Math.abs(dx) > 6) { drag.card.style.transition = 'none'; drag.card.style.transform = `translateX(${dx}px) rotate(${dx * .04}deg)`; }
+    const dy = e.clientY - drag.y; drag.dy = dy;
+    if (Math.abs(dy) > 6 || Math.abs(e.clientX - drag.x) > 6) drag.moved = true;
+    if (drag.card && Math.abs(dy) > 6) { drag.card.style.transition = 'none'; drag.card.style.transform = `translateY(${dy}px)`; drag.card.style.opacity = Math.max(.3, 1 - Math.abs(dy) / 150); }
   });
   const end = (e, ok) => {
     if (!drag) return; const d = drag; drag = null;
-    const dt = Math.max(1, performance.now() - d.t), swiped = d.card && Math.abs(d.dx) > 6;
+    const dt = Math.max(1, performance.now() - d.t), swiped = d.card && Math.abs(d.dy) > 6;
     if (swiped) {
-      if (ok && (Math.abs(d.dx) > THR || Math.abs(d.dx) / dt > .6)) fling(d.card, d.dx < 0 ? -1 : 1);
-      else { d.card.style.transition = ''; d.card.style.transform = ''; }   // not far enough: springs back
+      if (ok && (Math.abs(d.dy) > THR || Math.abs(d.dy) / dt > .5)) fling(d.card, d.dy < 0 ? -1 : 1);
+      else { d.card.style.transition = ''; d.card.style.transform = ''; d.card.style.opacity = ''; }   // not far enough: springs back
       tapAt = 0; return;
     }
     if (!ok || d.moved) { tapAt = 0; return; }
@@ -110,7 +111,7 @@
   pg.addEventListener('keydown', e => {
     const s = e.target.closest && e.target.closest('.ov-sk.multi'); if (!s) return;
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
-    else if (!open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); off = (off + (e.key === 'ArrowRight' ? 1 : s.querySelectorAll('.ov-cd').length - 1)) % s.querySelectorAll('.ov-cd').length; layout(); }
+    else if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); off = (off + (e.key === 'ArrowDown' ? 1 : s.querySelectorAll('.ov-cd').length - 1)) % s.querySelectorAll('.ov-cd').length; layout(); }
   });
   const enter = () => { open = false; off = 0; render(); layout(); };
   enter();
