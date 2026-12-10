@@ -80,6 +80,22 @@ async def main():
         assert await pg.locator('#data-banner').is_visible(), 'banner on failure'
         await pg.wait_for_timeout(5500); quiet[0] = False
         assert not await pg.locator('#data-banner').is_visible() and len((await db())['t']['trades']) == 1, 'retry succeeded'
+        # 4b. dreams: create one, allocate a profit trade to it (dream is written before the trade that points to it), delete the dream -> the link is cleared
+        await tiles.nth(0).click(); await pg.wait_for_timeout(800); await pg.locator('.ov-tbn[data-t=dreams]').click(); await pg.wait_for_timeout(500)
+        await pg.locator('.dr-new').click(); await pg.wait_for_timeout(700); await pg.fill('#dr-n', 'Car'); await pg.fill('#dr-t', '1000')
+        await pg.locator('.jm-root.open [data-s]').click(); await pg.wait_for_timeout(2200)
+        d = await db(); dr = d['t']['dreams']
+        assert len(dr) == 1 and dr[0]['name'] == 'Car' and dr[0]['target'] == 1000 and dr[0]['currency'] == 'usd' and dr[0]['user_id'] == uidv, dr
+        await tiles.nth(1).click(); await pg.wait_for_timeout(900)
+        await pg.locator('#j-tg').click(); await pg.wait_for_timeout(800)
+        await pg.locator('button[data-sy="GC"]').click(); await pg.locator('button[data-r="profit"]').click(); await pg.locator('#jm-pl').fill('250')
+        await pg.locator('button[data-gl]:not([data-gl=""])').click(); await pg.locator('.jm-root.open [data-s]').click(); await pg.wait_for_timeout(2200)
+        tr = (await db())['t']['trades']; gc = [t for t in tr if t['pnl'] == 250]
+        assert len(gc) == 1 and gc[0]['dream_id'] == dr[0]['id'], ('allocated', tr)
+        await tiles.nth(0).click(); await pg.wait_for_timeout(800)
+        assert (await pg.locator('.dr-r2').first.inner_text()).startswith('$250'), 'bar counts the allocated profit'
+        await pg.locator('.dr-cd').click(); await pg.wait_for_timeout(700); await pg.locator('[data-del]').click(); await pg.locator('[data-del]').click(); await pg.wait_for_timeout(2200)
+        d = await db(); assert d['t']['dreams'] == [] and all(t['dream_id'] is None for t in d['t']['trades']), ('dream deleted, link cleared', d['t']['trades'])
         # 5. sign out: page reloads behind the login gate
         await pg.locator('#settings .nb-tile').click(); await pg.wait_for_timeout(1200)
         assert 'a@test.dev' in await pg.locator('#st-out').inner_text()

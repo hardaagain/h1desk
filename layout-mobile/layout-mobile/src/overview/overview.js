@@ -15,7 +15,9 @@
     book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
     long: '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
     short: '<path d="m7 7 10 10"/><path d="M17 7v10H7"/>',
-    down: '<path d="m6 9 6 6 6-6"/>'
+    down: '<path d="m6 9 6 6 6-6"/>',
+    grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    sparkles: '<path d="M9.94 14.34 9 17l-.94-2.66a2 2 0 0 0-1.4-1.4L4 12l2.66-.94a2 2 0 0 0 1.4-1.4L9 7l.94 2.66a2 2 0 0 0 1.4 1.4L14 12l-2.66.94a2 2 0 0 0-1.4 1.4z"/><path d="M19 3v4"/><path d="M21 5h-4"/><path d="M19 17v4"/><path d="M21 19h-4"/>'
   };
   const ic = n => '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
   const fm = (n, k) => Money.fmt(n, k, true);
@@ -38,7 +40,18 @@
     ]
   };
 
+  // two tabs: Overview (reminders + latest trades) and Dreams (goals, see src/dreams/dreams.js)
+  let tab = 'overview';
+  const TABS = [['overview', 'grid', 'Overview'], ['dreams', 'sparkles', 'Dreams']];
+  function shell() {
+    if (pg.querySelector('.ov-bd')) return;
+    pg.innerHTML = `<div class="ov-tb"><div class="ov-seg"><div class="ov-tabs" role="tablist" style="--i:${tab === 'dreams' ? 1 : 0}"><span class="ov-th"></span>${TABS.map(([k, i, l]) => `<div class="ov-tbn" role="tab" tabindex="0" data-t="${k}" aria-selected="${k === tab}">${ic(i)}${l}</div>`).join('')}</div></div></div><div class="ov-bd"></div>`;
+  }
   function render() {
+    shell();
+    const bd = pg.querySelector('.ov-bd');
+    if (tab === 'dreams') { bd.innerHTML = ''; Dreams.mount(bd); return; }
+    Dreams.mount(null);
     let k = 0;
     const notes = SRC.notes || [];
     const tr = (SRC.trades || []).slice().sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0).slice(0, 5);
@@ -54,7 +67,7 @@
       ? `<div class="ov-it ov-sk${many ? ' multi' : ''}" style="--k:${k++}"${many ? ' role="button" tabindex="0" aria-expanded="false" aria-label="Latest trades. Swipe up or down for the next one, double-tap to see all"' : ''}>${tr.map(card).join('')}</div>`
         + (many ? `<div class="ov-it ov-dots" style="--k:${k++}" aria-hidden="true">${tr.map(() => '<i></i>').join('')}</div>` : '')
       : `<div class="ov-it ov-lg ov-em" style="--k:${k++}">No trades yet</div>`;
-    pg.innerHTML = `<div class="ov-ct"><div class="ov-it ov-ey" style="--k:0">${ic('bell')}Reminders${notes.length ? `<em>${notes.length}</em>` : ''}</div>${N}</div>
+    bd.innerHTML = `<div class="ov-ct"><div class="ov-it ov-ey" style="--k:0">${ic('bell')}Reminders${notes.length ? `<em>${notes.length}</em>` : ''}</div>${N}</div>
       <div class="ov-ct"><div class="ov-it ov-ey">${ic('book')}Latest trades${tr.length && cu.length === 1 ? `<em class="${net < 0 ? 'neg' : net > 0 ? 'pos' : ''}">${fm(net, cu[0])}</em>` : ''}</div>${T}</div>`;
   }
   // latest trades = a stack of small cards. Swipe the front card up or down and the next one comes forward (it goes to the back). Double-tap = fan out into a list, double-tap again = fold back.
@@ -113,6 +126,15 @@
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
     else if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); off = (off + (e.key === 'ArrowDown' ? 1 : s.querySelectorAll('.ov-cd').length - 1)) % s.querySelectorAll('.ov-cd').length; layout(); }
   });
+  function setTab(t) {
+    if (t === tab) return;
+    tab = t; open = false; off = 0;
+    const tabs = pg.querySelector('.ov-tabs'); tabs.style.setProperty('--i', t === 'dreams' ? 1 : 0);
+    tabs.querySelectorAll('.ov-tbn').forEach(x => x.setAttribute('aria-selected', x.dataset.t === t));
+    render(); layout();
+  }
+  pg.addEventListener('click', e => { const b = e.target.closest('.ov-tbn'); if (b) setTab(b.dataset.t); });
+  pg.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.ov-tbn')) { e.preventDefault(); setTab(e.target.dataset.t); } });
   const enter = () => { open = false; off = 0; render(); layout(); };
   enter();
   window.OverviewPage = { enter };

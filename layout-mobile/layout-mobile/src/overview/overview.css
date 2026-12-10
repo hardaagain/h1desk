@@ -4,6 +4,15 @@
 #pg-overview svg.ic{width:1em;height:1em;flex:none;display:block}
 #pg-overview .pos{color:var(--up)}
 #pg-overview .neg{color:var(--dn)}
+.ov-tb{display:flex;justify-content:center}
+.ov-seg{display:flex;align-items:center;gap:var(--xs);padding:4px;border-radius:22px;background:#1a1a1a;border:1px solid rgb(255 255 255/.1)}
+.ov-tabs{position:relative;display:grid;grid-template-columns:repeat(2,1fr);overflow:hidden;border-radius:18px}
+.ov-th{position:absolute;top:0;bottom:0;left:0;width:50%;box-sizing:border-box;border-radius:18px;background:rgb(255 255 255/.14);transform:translateX(calc(var(--i,0) * 100%));transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.ov-tbn{box-sizing:border-box;position:relative;z-index:1;height:36px;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:6px;color:#8c8c8c;font-size:13px;font-weight:500;line-height:1;border-radius:18px;cursor:pointer;outline:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color .25s}
+.ov-tbn:focus-visible{box-shadow:inset 0 0 0 2px rgb(255 255 255/.5)}
+.ov-tbn[aria-selected="true"]{color:#fff}
+.ov-tbn svg.ic{font-size:16px}
+.ov-bd{margin-top:var(--lg)}
 .ov-ct{display:grid;gap:var(--lg)}
 .ov-ct+.ov-ct{margin-top:var(--xl)}
 .ov-ey{display:flex;align-items:center;gap:6px;color:#8c8c8c;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}

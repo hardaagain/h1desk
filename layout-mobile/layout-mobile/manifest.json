@@ -10,6 +10,7 @@
   "src/toast/toast.mobile.css",
   "src/sheet/sheet.mobile.css",
   "src/overview/overview.css",
+  "src/dreams/dreams.css",
   "src/journal/journal.css",
   "src/journal/journal-actions.css",
   "src/journal/journal-modal.css",
@@ -33,6 +34,7 @@
   "src/motion/indfx.js",
   "src/toast/toast.js",
   "src/sheet/sheet.js",
+  "src/dreams/dreams.js",
   "src/overview/overview.js",
   {
    "iife": "journal",
