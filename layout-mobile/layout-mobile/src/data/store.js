@@ -54,7 +54,7 @@
     clearTimeout(timer);
     const p = chain.then(run);
     chain = p.then(() => { fails = 0; if (!bad.size) banner(''); },
-      e => { fails++; console.error(e); banner(/column|schema cache|PGRST204|42703/i.test((e && (e.code + ' ' + e.message)) || '') ? 'Database needs the new columns: run supabase/migrations/album-currency.sql' : 'Sync failed' + (e && e.message ? ': ' + e.message : '') + ', retrying…');   // say what broke, not just that it did timer = setTimeout(() => flush().catch(() => {}), Math.min(30000, 2000 * 2 ** fails)); });
+      e => { fails++; console.error(e); banner(/column|schema cache|PGRST204|42703/i.test((e && (e.code + ' ' + e.message)) || '') ? 'Database needs the new columns: run supabase/migrations/album-currency.sql' : 'Sync failed' + (e && e.message ? ': ' + e.message : '') + ', retrying…'); timer = setTimeout(() => flush().catch(() => {}), Math.min(30000, 2000 * 2 ** fails)); });
     return p;
   };
   const sched = () => { clearTimeout(timer); timer = setTimeout(() => flush().catch(() => {}), 700); };
