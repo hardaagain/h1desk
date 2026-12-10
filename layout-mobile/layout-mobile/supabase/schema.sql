@@ -7,8 +7,14 @@ create table if not exists public.albums (
   name       text not null check (char_length(name) between 1 and 40),
   icon       text not null default 'coin',
   pos        int  not null default 0,
+  currency   text not null default 'usd' check (currency in ('usd', 'cent', 'idr')),
+  start_balance numeric not null default 0,
   created_at timestamptz not null default now()
 );
+
+-- existing project: these two lines add the new album columns (safe to re-run)
+alter table public.albums add column if not exists currency text not null default 'usd' check (currency in ('usd', 'cent', 'idr'));
+alter table public.albums add column if not exists start_balance numeric not null default 0;
 
 create table if not exists public.trades (
   id          uuid primary key default gen_random_uuid(),
@@ -23,7 +29,7 @@ create table if not exists public.trades (
   exit_price  numeric,
   session     text,
   why         text not null default '',
-  pnl         numeric,                                                         -- not written by the app yet (the journal has no money field; Overview/Analytics use R x 100)
+  pnl         numeric,                                                         -- signed amount in the album's currency (trade form P&L field)
   imgs        jsonb not null default '[]',                                     -- [{path, tf}] paths in Storage bucket "media"
   created_at  timestamptz not null default now()
 );

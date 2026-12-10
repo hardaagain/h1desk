@@ -25,6 +25,7 @@
  "js": [
   "src/data/uid.js",
   "src/data/client.js",
+  "src/data/money.js",
   "src/nav-bar/nav-bar.js",
   "src/nav-bar/nav-items.js",
   "src/motion/spr.js",

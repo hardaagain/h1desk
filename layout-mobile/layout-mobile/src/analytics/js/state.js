@@ -17,8 +17,9 @@
   };
   const ic = n => '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
   const pad = n => String(n).padStart(2, '0');
-  const fm = (n, s) => (n < 0 ? '−' : s ? '+' : '') + '$' + Math.abs(Math.round(n)).toLocaleString('en-US');
-  const ab = n => { const a = Math.abs(n); return (n < 0 ? '−' : '+') + (a >= 1000 ? (a / 1000).toFixed(1) + 'k' : Math.round(a)); };
+  let CUR = 'usd';   // currency of the numbers on screen: the album's own, or USD-equivalent when "All" mixes currencies
+  const fm = (n, s) => Money.fmt(n, CUR, s);
+  const ab = n => Money.compact(n, CUR);
   const cl = n => n < 0 ? 'neg' : 'pos';
   const lab = s => { const p = s.split('-'); return MON[p[1] - 1].slice(0, 3) + ' ' + +p[2]; };
 
@@ -38,11 +39,15 @@
     return { albums: () => AL, trades: id => all.filter(x => id === null || x.a === id) };
   })();
   let SRC = dummy, sel = null, albums = [], trades = [], pts, ds, by, ms, W, Ls, rate, ci = 0;
-  const start = 10000;
+  let start = 0;   // starting balance(s) of the selected album(s), set in load()
   function load() {
     albums = SRC.albums();
     if (sel !== null && !albums.some(x => x.id === sel)) sel = null;   // album was deleted: back to All
-    trades = SRC.trades(sel);
+    const pick = sel === null ? albums : albums.filter(x => x.id === sel), cs = [...new Set(pick.map(x => x.cur || 'usd'))], one = cs.length === 1;
+    CUR = one ? cs[0] : 'usd';
+    const cv = (n, k) => one ? n : Money.toUsd(n, k || 'usd');   // mixed currencies in "All" are shown in USD
+    start = pick.reduce((a, x) => a + cv(x.bal == null ? 10000 : x.bal, x.cur), 0);
+    trades = SRC.trades(sel).map(t => ({ ...t, pnl: cv(t.pnl, t.cur) }));
     pts = [start]; ds = [null]; by = {}; ms = [];
     trades.forEach(t => {
       pts.push(pts.at(-1) + t.pnl); ds.push(t.d);

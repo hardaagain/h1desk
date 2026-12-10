@@ -17,7 +17,7 @@
     short: '<path d="m7 7 10 10"/><path d="M17 7v10H7"/>'
   };
   const ic = n => '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
-  const fm = n => (n < 0 ? '−' : '+') + '$' + Math.abs(Math.round(n)).toLocaleString('en-US');
+  const fm = (n, k) => Money.fmt(n, k, true);
   const symIcon = k => window.Journal && Journal.symIcon ? Journal.symIcon(k) : '<span class="sy" style="background:#3a3a3a">' + esc(String(k).slice(0, 2).toUpperCase()) + '</span>';
   const lab = s => { const p = s.split('-'); return MON[p[1] - 1] + ' ' + +p[2]; };
 
@@ -44,14 +44,14 @@
     const N = notes.length
       ? notes.map(n => `<div class="ov-it ov-nt" style="--k:${k++}"><span class="ov-bar"></span><div><div class="ov-nm">${esc(n.name)}</div>${n.desc ? `<div class="ov-bt">${esc(n.desc)}</div>` : ''}</div>${ic('bell')}</div>`).join('')
       : `<div class="ov-it ov-lg ov-em" style="--k:${k++}">No reminders yet</div>`;
-    const net = tr.reduce((a, t) => a + t.pnl, 0), T = tr.length
+    const cu = [...new Set(tr.map(t => t.cur || 'usd'))], net = tr.reduce((a, t) => a + t.pnl, 0), T = tr.length
       ? `<div class="ov-it ov-lg" style="--k:${k++}">` + tr.map(t => {
           const c = t.pnl < 0 ? 'l' : t.pnl > 0 ? 'w' : '', sh = t.dir === 'short';
-          return `<div class="ov-rw ${c}"><span class="ov-tl">${symIcon(t.sym)}</span><div class="ov-tx"><div class="ov-sy">${esc(t.sym)}</div><div class="ov-mut"><i class="ov-dr">${ic(sh ? 'short' : 'long')}${sh ? 'Short' : 'Long'}</i><span>${lab(t.d)}</span></div></div><div class="ov-pn"><div class="ov-pv">${t.pnl ? fm(t.pnl) : '$0'}</div><span class="ov-r">${t.rr ? (t.rr > 0 ? '+' : '\u2212') + Math.abs(t.rr) + 'R' : 'BE'}</span></div></div>`;
+          return `<div class="ov-rw ${c}"><span class="ov-tl">${symIcon(t.sym)}</span><div class="ov-tx"><div class="ov-sy">${esc(t.sym)}</div><div class="ov-mut">${ic(sh ? 'short' : 'long')}${sh ? 'Short' : 'Long'}<i>\u00b7</i>${lab(t.d)}</div></div><div class="ov-pn"><div class="ov-pv">${t.pnl ? fm(t.pnl, t.cur) : Money.fmt(0, t.cur)}</div><div class="ov-r">${t.rr ? (t.rr > 0 ? '+' : '\u2212') + Math.abs(t.rr) + 'R' : 'BE'}</div></div></div>`;
         }).join('') + '</div>'
       : `<div class="ov-it ov-lg ov-em" style="--k:${k++}">No trades yet</div>`;
     pg.innerHTML = `<div class="ov-ct"><div class="ov-it ov-ey" style="--k:0">${ic('bell')}Reminders${notes.length ? `<em>${notes.length}</em>` : ''}</div>${N}</div>
-      <div class="ov-ct"><div class="ov-it ov-ey">${ic('book')}Latest trades${tr.length ? `<em class="${net < 0 ? 'neg' : net > 0 ? 'pos' : ''}">${fm(net)}</em>` : ''}</div>${T}</div>`;
+      <div class="ov-ct"><div class="ov-it ov-ey">${ic('book')}Latest trades${tr.length && cu.length === 1 ? `<em class="${net < 0 ? 'neg' : net > 0 ? 'pos' : ''}">${fm(net, cu[0])}</em>` : ''}</div>${T}</div>`;
   }
   render();
   window.OverviewPage = { enter: render };

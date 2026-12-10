@@ -71,7 +71,7 @@
     const files = [...new Set([...t.data, ...p.data].flatMap(r => (r.imgs || []).map(i => i.path)))], url = new Map();
     if (files.length) { const g = ok(await Db.storage.from(BUCKET).createSignedUrls(files, TTL)); g.data.forEach(x => x.signedUrl && url.set(x.path, x.signedUrl)); }
     const src = l => (l || []).filter(i => url.has(i.path)).map(i => { const u = url.get(i.path); pathOf.set(u, i.path); return i.tf ? { src: u, tf: i.tf } : { src: u }; });
-    const albums = a.data.length ? a.data : DEFAULT_ALBUMS.map((x, i) => ({ id: uid(), name: x[0], icon: x[1], pos: i }));   // new account: default albums, written by the first sync
+    const albums = a.data.length ? a.data : DEFAULT_ALBUMS.map((x, i) => ({ id: uid(), name: x[0], icon: x[1], pos: i, currency: 'usd', start_balance: 0 }));   // new account: default albums, written by the first sync
     Journal.hydrate({ albums, trades: t.data.map(r => ({ ...r, imgs: src(r.imgs) })) });
     Playbook.hydrate(p.data.map(r => ({ ...r, imgs: src(r.imgs) })));
     const s = rows(), known = { albums: new Set(a.data.map(r => r.id)), trades: new Set(t.data.map(r => r.id)), items: new Set(p.data.map(r => r.id)) };

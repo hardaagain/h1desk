@@ -92,6 +92,7 @@
   <div><label class="jm-l" for="jm-ex">Exit</label><div class="jm-in"><input id="jm-ex" inputmode="decimal" autocomplete="off" placeholder="0.00"></div></div>
 </div>
 <div><div class="jm-l">Result</div>${segH('jm-rs', 'Result', 'r', f.res, [['profit', 'Profit'], ['loss', 'Loss'], ['be', 'Breakeven']])}</div>
+<div><label class="jm-l" for="jm-pl">P&amp;L</label><div class="jm-in"><span class="jm-pf" id="jm-pc">${Money.sym(A[f.al][3])}</span><input id="jm-pl" inputmode="decimal" autocomplete="off" placeholder="0"></div></div>
 <div><label class="jm-l" for="jm-why">Reason</label><div class="jm-in ta"><textarea id="jm-why" maxlength="500" placeholder="Why did you take this trade?"></textarea></div></div>
 <div>
   <div class="jm-2">
@@ -101,21 +102,25 @@
   <div class="jm-col" id="jm-cc"><div class="jm-cw"><div class="jm-cal" id="jm-cal"></div></div></div>
   <div class="jm-col" id="jm-tc"><div class="jm-cw"><div class="jm-tp"><div class="jm-ws"><span class="jm-hl"></span>${wcol('jm-wh', 24, f.h, 'Hour')}<span class="jm-cn">:</span>${wcol('jm-wm', 60, f.mi, 'Minute')}</div></div></div></div>
 </div>`, ed ? 'Save' : 'Add trade');
-    if (m) { const v = x => x == null ? '' : String(x); q('#jm-rr').value = v(m.rr); q('#jm-en').value = v(m.en); q('#jm-ex').value = v(m.ex); q('#jm-why').value = m.why || ''; }
+    if (m) { const v = x => x == null ? '' : String(x); q('#jm-rr').value = v(m.rr); q('#jm-en').value = v(m.en); q('#jm-ex').value = v(m.ex); q('#jm-why').value = m.why || ''; if (m.pnl != null) q('#jm-pl').value = String(Math.abs(m.pnl)); }
     imgs(); q('#jm-wh').scrollTop = f.h * 36; q('#jm-wm').scrollTop = f.mi * 36;
   }
   function albumForm(ei) {
     const ed = ei !== undefined;
-    f = { kind: 'album', ic: ed ? A[ei][1] : 'folder', edit: ed ? ei : null };
+    f = { kind: 'album', ic: ed ? A[ei][1] : 'folder', cu: ed ? (A[ei][3] || 'usd') : 'usd', edit: ed ? ei : null };
+    const cur = Money.list.map(k => `<button type="button" data-cu="${k}" aria-pressed="${k === f.cu}">${Money.label(k)}</button>`).join('');
     mOpen(ed ? 'Edit album' : 'New album', ed ? 'pencil' : 'folder-plus', `
 <div><label class="jm-l" for="jm-an">Name</label><div class="jm-in"><input id="jm-an" maxlength="20" autocomplete="off" placeholder="Album ${A.length + 1}"${ed ? ` value="${A[ei][0]}"` : ''}></div></div>
-<div><div class="jm-l">Icon</div><div class="jm-cs">${['folder', 'coin', 'wallet', 'flask'].map(n => `<button class="jm-c i1" type="button" data-ic="${n}" aria-pressed="${n === f.ic}" aria-label="${n}">${ic(n)}</button>`).join('')}</div></div>`, ed ? 'Save' : 'Add album');
+<div><div class="jm-l">Icon</div><div class="jm-cs">${['folder', 'coin', 'wallet', 'flask'].map(n => `<button class="jm-c i1" type="button" data-ic="${n}" aria-pressed="${n === f.ic}" aria-label="${n}">${ic(n)}</button>`).join('')}</div></div>
+<div><div class="jm-l">Currency</div><div class="jm-seg" id="jm-cu" data-v="${f.cu}" style="--n:3;--i:${Money.list.indexOf(f.cu)}" role="group" aria-label="Currency"><span class="jm-th"></span>${cur}</div></div>
+<div><label class="jm-l" for="jm-bal">Starting balance</label><div class="jm-in"><span class="jm-pf" id="jm-bc">${Money.sym(f.cu)}</span><input id="jm-bal" inputmode="decimal" autocomplete="off" placeholder="0"${ed && A[ei][4] ? ` value="${A[ei][4]}"` : ''}></div></div>`, ed ? 'Save' : 'Add album');
   }
   function saveTrade() {
     const num = s => { const v = parseFloat(q(s).value.replace(',', '.')); return Number.isFinite(v) ? v : null; };
+    const pv = num('#jm-pl'), pnl = f.res === 'be' ? 0 : pv == null ? null : (f.res === 'loss' ? -1 : 1) * Math.abs(pv);   // typed without a sign: the Result decides + or −
     const tm = p2(f.h) + ':' + p2(f.mi), h = f.h, mi = f.mi;
     const label = f.d + ' ' + MON[f.m] + (f.y !== new Date().getFullYear() ? ' ' + f.y : '') + ' · ' + tm;
-    const entry = [f.al, Math.max(1, f.imgs.length), f.sy, label, { imgs: f.imgs.map(x => x.src ? { src: x.src, tf: x.tf } : { svg: x.svg, tf: x.tf }), rr: num('#jm-rr'), en: num('#jm-en'), ex: num('#jm-ex'), res: f.res, dir: f.dir, ses: f.ses, why: q('#jm-why').value.trim(), ts: new Date(f.y, f.m, f.d, +h, +mi).getTime() }];
+    const entry = [f.al, Math.max(1, f.imgs.length), f.sy, label, { imgs: f.imgs.map(x => x.src ? { src: x.src, tf: x.tf } : { svg: x.svg, tf: x.tf }), rr: num('#jm-rr'), pnl: pnl, en: num('#jm-en'), ex: num('#jm-ex'), res: f.res, dir: f.dir, ses: f.ses, why: q('#jm-why').value.trim(), ts: new Date(f.y, f.m, f.d, +h, +mi).getTime() }];
     const ed = f.edit !== null;
     if (ed && T[f.edit][4]) entry[4].id = T[f.edit][4].id;   // keep the row id: the store updates the row instead of inserting a new one
     if (ed) { f.orig.forEach(u => { if (!f.imgs.some(x => x.src === u)) URL.revokeObjectURL(u); }); T[f.edit] = entry; }   // stays in place
@@ -125,7 +130,8 @@
   function saveAlbum() {
     // quotes and angle brackets are stripped because album names go into innerHTML
     const ed = f.edit !== null, name = (q('#jm-an').value.trim().replace(/[<>&"']/g, '') || (ed ? A[f.edit][0] : 'Album ' + (A.length + 1))).slice(0, 20);
-    if (ed) A[f.edit] = [name, f.ic, A[f.edit][2]]; else A.push([name, f.ic]);
+    const bv = parseFloat(q('#jm-bal').value.replace(',', '.')), bal = Number.isFinite(bv) ? bv : 0;
+    if (ed) A[f.edit] = [name, f.ic, A[f.edit][2], f.cu, bal]; else A.push([name, f.ic, undefined, f.cu, bal]);
     f.ok = true; mClose(); if (ed) exit(); draw(); toast(ed ? 'Album updated' : 'Album added');
   }
   dlg.addEventListener('click', e => {
@@ -135,9 +141,10 @@
     const go = fn => { const w = t.classList.contains('pr') ? hold() : 0; w ? setTimeout(fn, w) : fn(); };
     if ('x' in d) return go(mClose);
     if ('s' in d) return go(() => { if (f) f.kind === 'album' ? saveAlbum() : saveTrade(); });
-    if ('al' in d) { f.al = +d.al; pick(t); }
+    if ('al' in d) { f.al = +d.al; pick(t); q('#jm-pc').textContent = Money.sym(A[f.al][3]); }
     else if ('sy' in d) { f.sy = d.sy; pick(t); }
     else if ('ic' in d) { f.ic = d.ic; pick(t); }
+    else if ('cu' in d) { f.cu = d.cu; q('#jm-cu').dataset.v = d.cu; segSet(t); q('#jm-bc').textContent = Money.sym(d.cu); }
     else if ('rm' in d) rmImg(+d.rm);
     else if ('tf' in d) { if (dd && dd.dataset.i === d.tf) ddClose(); else ddOpen(t, +d.tf); }
     else if ('tv' in d) { f.imgs[+dd.dataset.i].tf = d.tv; ddClose(); imgs(); }

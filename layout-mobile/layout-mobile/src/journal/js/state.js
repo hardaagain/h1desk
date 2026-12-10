@@ -14,7 +14,7 @@
   const pg = document.getElementById('pg-journal'), body = document.body, panel = document.querySelector('.panel');
   const $ = id => document.getElementById('j-' + id);
 
-  const A = [['Cent', 'coin'], ['Real', 'wallet'], ['Demo', 'flask']];
+  const A = [['Cent', 'coin', undefined, 'cent', 10000], ['Real', 'wallet', undefined, 'usd', 10000], ['Demo', 'flask', undefined, 'usd', 10000]];   // [name, icon, id, currency, starting balance]
   const S = {
     NQ: { t: '100', c: '#0f95bf', f: 1 }, ES: { t: '500', c: '#c41730', f: 1 }, YM: { t: '30', c: '#14a0d7', f: 1 },
     GC: { c: '#d79a00' }, SI: { c: '#abaab7' }
