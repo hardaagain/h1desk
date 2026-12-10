@@ -19,11 +19,18 @@
 .ov-nt>div{flex:1;min-width:0}
 .ov-nt>svg.ic{margin-top:2px;font-size:14px;color:#8c8c8c}
 .ov-lg{overflow:hidden;border-radius:18px;background:linear-gradient(180deg,rgb(255 255 255/.06),rgb(255 255 255/.025)) #1a1a1a;border:1px solid rgb(255 255 255/.09);box-shadow:inset 0 1px 0 rgb(255 255 255/.06)}
-.ov-rw{position:relative;display:flex;align-items:center;gap:var(--md);padding:var(--md) var(--lg)}
-.ov-rw+.ov-rw::before{content:"";position:absolute;top:0;left:68px;right:0;height:1px;background:rgb(255 255 255/.07)}
-.ov-tl{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:rgb(255 255 255/.06);font-size:18px}
+.ov-rw{--c:#8c8c8c;position:relative;display:flex;align-items:center;gap:var(--md);padding:14px var(--lg)}
+.ov-rw.w{--c:var(--up)}.ov-rw.l{--c:var(--dn)}
+.ov-rw+.ov-rw::before{content:"";position:absolute;top:0;left:72px;right:0;height:1px;background:rgb(255 255 255/.07)}
+.ov-tl{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;color:var(--c);font-size:19px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 24%,transparent),color-mix(in srgb,var(--c) 8%,transparent));border:1px solid color-mix(in srgb,var(--c) 30%,transparent);box-shadow:inset 0 .5px 0 rgb(255 255 255/.16)}
 .ov-tx{flex:1;min-width:0}
 .ov-tx .ov-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ov-pn{flex:none;text-align:right}
 .ov-em{padding:20px var(--lg);color:#8c8c8c;font-size:13px;text-align:center}
+.ov-sy{font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-tx .ov-mut{display:flex;align-items:center;gap:6px;margin-top:3px}
+.ov-dr{font-style:normal;padding:1px 7px;border-radius:999px;background:rgb(255 255 255/.07);color:#c9c9c9;font-size:11px;font-weight:600;letter-spacing:.02em}
+.ov-pv{font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--c)}
+.ov-rw:not(.w):not(.l) .ov-pv{color:var(--fg)}
+.ov-r{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
 @media (prefers-reduced-motion:reduce){.ov-it{animation:none}}

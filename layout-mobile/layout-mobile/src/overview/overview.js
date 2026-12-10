@@ -43,14 +43,14 @@
     const N = notes.length
       ? notes.map(n => `<div class="ov-it ov-nt" style="--k:${k++}"><span class="ov-bar"></span><div><div class="ov-nm">${esc(n.name)}</div>${n.desc ? `<div class="ov-bt">${esc(n.desc)}</div>` : ''}</div>${ic('bell')}</div>`).join('')
       : `<div class="ov-it ov-lg ov-em" style="--k:${k++}">No reminders yet</div>`;
-    const T = tr.length
+    const net = tr.reduce((a, t) => a + t.pnl, 0), T = tr.length
       ? `<div class="ov-it ov-lg" style="--k:${k++}">` + tr.map(t => {
-          const c = t.pnl < 0 ? 'neg' : t.pnl > 0 ? 'pos' : '';
-          return `<div class="ov-rw"><span class="ov-tl ${c}">${ic(t.dir === 'short' ? 'short' : 'long')}</span><div class="ov-tx"><div class="ov-nm">${esc(t.sym)}</div><div class="ov-mut">${t.dir === 'short' ? 'Short' : 'Long'} \u00b7 ${lab(t.d)}</div></div><div class="ov-pn"><div class="ov-nm ${c}">${t.pnl ? fm(t.pnl) : '$0'}</div><div class="ov-mut">${t.rr ? (t.rr > 0 ? '+' : '\u2212') + Math.abs(t.rr) + 'R' : 'BE'}</div></div></div>`;
+          const c = t.pnl < 0 ? 'l' : t.pnl > 0 ? 'w' : '', sh = t.dir === 'short';
+          return `<div class="ov-rw ${c}"><span class="ov-tl">${ic(sh ? 'short' : 'long')}</span><div class="ov-tx"><div class="ov-sy">${esc(t.sym)}</div><div class="ov-mut"><i class="ov-dr">${sh ? 'Short' : 'Long'}</i><span>${lab(t.d)}</span></div></div><div class="ov-pn"><div class="ov-pv">${t.pnl ? fm(t.pnl) : '$0'}</div><span class="ov-r">${t.rr ? (t.rr > 0 ? '+' : '\u2212') + Math.abs(t.rr) + 'R' : 'BE'}</span></div></div>`;
         }).join('') + '</div>'
       : `<div class="ov-it ov-lg ov-em" style="--k:${k++}">No trades yet</div>`;
     pg.innerHTML = `<div class="ov-ct"><div class="ov-it ov-ey" style="--k:0">${ic('bell')}Reminders${notes.length ? `<em>${notes.length}</em>` : ''}</div>${N}</div>
-      <div class="ov-ct"><div class="ov-it ov-ey">${ic('book')}Latest trades</div>${T}</div>`;
+      <div class="ov-ct"><div class="ov-it ov-ey">${ic('book')}Latest trades${tr.length ? `<em class="${net < 0 ? 'neg' : net > 0 ? 'pos' : ''}">${fm(net)}</em>` : ''}</div>${T}</div>`;
   }
   render();
   window.OverviewPage = { enter: render };
