@@ -46,32 +46,74 @@
       ? notes.map(n => `<div class="ov-it ov-nt" style="--k:${k++}"><span class="ov-bar"></span><div><div class="ov-nm">${esc(n.name)}</div>${n.desc ? `<div class="ov-bt">${esc(n.desc)}</div>` : ''}</div>${ic('bell')}</div>`).join('')
       : `<div class="ov-it ov-lg ov-em" style="--k:${k++}">No reminders yet</div>`;
     const cu = [...new Set(tr.map(t => t.cur || 'usd'))], net = tr.reduce((a, t) => a + t.pnl, 0), many = tr.length > 1;
-    const card = (t, i) => {
+    const card = t => {
       const c = t.pnl < 0 ? 'l' : t.pnl > 0 ? 'w' : '', sh = t.dir === 'short';
-      return `<div class="ov-cd ${c}" style="--n:${i};--p:${Math.min(i, 3)}"><span class="ov-tl">${symIcon(t.sym)}</span><div class="ov-tx"><div class="ov-sy">${esc(t.sym)}</div><div class="ov-mut">${ic(sh ? 'short' : 'long')}${sh ? 'Short' : 'Long'}<i>\u00b7</i>${lab(t.d)}</div></div><div class="ov-pn"><div class="ov-pv">${t.pnl ? fm(t.pnl, t.cur) : Money.fmt(0, t.cur)}</div><div class="ov-r">${t.rr ? (t.rr > 0 ? '+' : '\u2212') + Math.abs(t.rr) + 'R' : 'BE'}</div></div></div>`;
+      return `<div class="ov-cd ${c}"><span class="ov-tl">${symIcon(t.sym)}</span><div class="ov-tx"><div class="ov-sy">${esc(t.sym)}</div><div class="ov-mut">${ic(sh ? 'short' : 'long')}${sh ? 'Short' : 'Long'}<i>\u00b7</i>${lab(t.d)}</div></div><div class="ov-pn"><div class="ov-pv">${t.pnl ? fm(t.pnl, t.cur) : Money.fmt(0, t.cur)}</div><div class="ov-r">${t.rr ? (t.rr > 0 ? '+' : '\u2212') + Math.abs(t.rr) + 'R' : 'BE'}</div></div></div>`;
     };
     const T = tr.length
-      ? `<div class="ov-it ov-sk${many ? ' multi' : ''}" style="--k:${k++}"${many ? ' role="button" tabindex="0" aria-expanded="false" aria-label="Latest trades, tap to expand"' : ''}>${tr.map(card).join('')}</div>`
-        + (many ? `<button class="ov-it ov-tg" type="button" style="--k:${k++}" aria-expanded="false"><span></span>${ic('down')}</button>` : '')
+      ? `<div class="ov-it ov-sk${many ? ' multi' : ''}" style="--k:${k++}"${many ? ' role="button" tabindex="0" aria-expanded="false" aria-label="Latest trades. Swipe for the next one, double-tap to see all"' : ''}>${tr.map(card).join('')}</div>`
+        + (many ? `<div class="ov-it ov-dots" style="--k:${k++}" aria-hidden="true">${tr.map(() => '<i></i>').join('')}</div>` : '')
       : `<div class="ov-it ov-lg ov-em" style="--k:${k++}">No trades yet</div>`;
     pg.innerHTML = `<div class="ov-ct"><div class="ov-it ov-ey" style="--k:0">${ic('bell')}Reminders${notes.length ? `<em>${notes.length}</em>` : ''}</div>${N}</div>
       <div class="ov-ct"><div class="ov-it ov-ey">${ic('book')}Latest trades${tr.length && cu.length === 1 ? `<em class="${net < 0 ? 'neg' : net > 0 ? 'pos' : ''}">${fm(net, cu[0])}</em>` : ''}</div>${T}</div>`;
   }
-  // latest trades = a stack of small cards: the newest in front, the rest peeking out behind. Tap = fan out into a list, tap again = fold back.
-  const H = 60, PK = 10, G = 8;
-  let open = false;
-  function apply() {
-    const sk = pg.querySelector('.ov-sk.multi'); if (!sk) return;
-    const n = sk.children.length;
-    sk.classList.toggle('open', open); sk.setAttribute('aria-expanded', open);
-    sk.style.height = (open ? n * H + (n - 1) * G : H + (Math.min(n, 4) - 1) * PK) + 'px';
-    const tg = pg.querySelector('.ov-tg');
-    if (tg) { tg.setAttribute('aria-expanded', open); tg.firstChild.textContent = open ? 'Show less' : 'Show all ' + n; }
+  // latest trades = a stack of small cards. Swipe the front card away and the next one comes forward (it goes to the back). Double-tap = fan out into a list, double-tap again = fold back.
+  const H = 60, PK = 10, G = 8, THR = 80;
+  let open = false, off = 0, drag = null, tapAt = 0, tgl = 0;
+  const sk = () => pg.querySelector('.ov-sk.multi');
+  function layout() {
+    const s = sk(); if (!s) return;
+    const cs = [...s.querySelectorAll('.ov-cd')], n = cs.length;
+    if (off >= n) off = 0;
+    cs.forEach((c, i) => { const p = (i - off + n) % n; c.style.setProperty('--n', p); c.style.setProperty('--p', Math.min(p, 3)); c.classList.toggle('hid', p > 3); });
+    s.classList.toggle('open', open); s.setAttribute('aria-expanded', open);
+    s.style.height = (open ? n * H + (n - 1) * G : H + (Math.min(n, 4) - 1) * PK) + 'px';
+    pg.querySelectorAll('.ov-dots i').forEach((d, i) => d.classList.toggle('on', i === off));
+    const dd = pg.querySelector('.ov-dots'); if (dd) dd.hidden = open;
   }
-  pg.addEventListener('click', e => { if (e.target.closest('.ov-sk.multi,.ov-tg')) { open = !open; apply(); } });
-  pg.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.ov-sk.multi')) { e.preventDefault(); open = !open; apply(); } });
-  const enter = () => { open = false; render(); apply(); };
+  const front = s => [...s.querySelectorAll('.ov-cd')].find(c => c.style.getPropertyValue('--n') === '0');
+  function toggle() {
+    const s = sk(); if (!s) return;
+    open = !open; s.classList.add('tgl'); clearTimeout(tgl); tgl = setTimeout(() => s.classList.remove('tgl'), 700); layout();
+  }
+  function fling(card, dir) {
+    const s = sk(); off = (off + 1) % s.querySelectorAll('.ov-cd').length;
+    card.style.zIndex = 20; card.style.transition = 'transform .3s cubic-bezier(.32,.72,0,1),opacity .3s'; card.style.transform = `translateX(${dir * 120}%) rotate(${dir * 9}deg)`; card.style.opacity = 0;
+    layout();
+    setTimeout(() => { card.style.transition = 'none'; card.style.transform = ''; card.style.zIndex = ''; void card.offsetWidth; card.style.transition = ''; card.style.opacity = ''; }, 300);   // snap to the back, fade in there
+  }
+  pg.addEventListener('pointerdown', e => {
+    const s = e.target.closest('.ov-sk.multi'); if (!s || !e.isPrimary) return;
+    drag = { s, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, moved: false, card: open ? null : front(s) };
+    try { s.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  pg.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x; drag.dx = dx;
+    if (Math.abs(dx) > 6 || Math.abs(e.clientY - drag.y) > 6) drag.moved = true;
+    if (drag.card && Math.abs(dx) > 6) { drag.card.style.transition = 'none'; drag.card.style.transform = `translateX(${dx}px) rotate(${dx * .04}deg)`; }
+  });
+  const end = (e, ok) => {
+    if (!drag) return; const d = drag; drag = null;
+    const dt = Math.max(1, performance.now() - d.t), swiped = d.card && Math.abs(d.dx) > 6;
+    if (swiped) {
+      if (ok && (Math.abs(d.dx) > THR || Math.abs(d.dx) / dt > .6)) fling(d.card, d.dx < 0 ? -1 : 1);
+      else { d.card.style.transition = ''; d.card.style.transform = ''; }   // not far enough: springs back
+      tapAt = 0; return;
+    }
+    if (!ok || d.moved) { tapAt = 0; return; }
+    const now = performance.now();
+    if (now - tapAt < 320) { tapAt = 0; toggle(); } else tapAt = now;   // double-tap
+  };
+  pg.addEventListener('pointerup', e => end(e, true));
+  pg.addEventListener('pointercancel', e => end(e, false));
+  pg.addEventListener('keydown', e => {
+    const s = e.target.closest && e.target.closest('.ov-sk.multi'); if (!s) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    else if (!open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); off = (off + (e.key === 'ArrowRight' ? 1 : s.querySelectorAll('.ov-cd').length - 1)) % s.querySelectorAll('.ov-cd').length; layout(); }
+  });
+  const enter = () => { open = false; off = 0; render(); layout(); };
   enter();
   window.OverviewPage = { enter };
-  window.Overview = { setSource(s) { SRC = s; render(); apply(); } };
+  window.Overview = { setSource(s) { SRC = s; render(); layout(); } };
 })();
