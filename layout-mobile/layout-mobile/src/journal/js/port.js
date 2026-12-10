@@ -4,6 +4,7 @@
   const real = () => T.filter(t => t[4] && t[4].ts && t[4].res).map(t => ({ a: t[0], sym: t[2], dir: t[4].dir || 'long', ts: t[4].ts, d: ymd(t[4].ts), rr: t[4].res === 'profit' ? (t[4].rr || 1) : t[4].res === 'loss' ? -1 : 0 }));
   window.Journal = {
     exit,
+    symIcon: k => S[k] ? sym(k) : '<span class="sy" style="background:#3a3a3a">' + String(k).replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() + '</span>',
     albums: () => A.map((x, id) => ({ id, name: x[0], icon: x[1] })),
     trades: (id = null) => real().filter(x => id === null || x.a === id).sort((x, y) => x.ts - y.ts).map(x => ({ sym: x.sym, dir: x.dir, d: x.d, rr: x.rr, pnl: Math.round(x.rr * 100) }))
   };
