@@ -51,7 +51,7 @@
     pts = [start]; ds = [null]; by = {}; ms = [];
     trades.forEach(t => {
       pts.push(pts.at(-1) + t.pnl); ds.push(t.d);
-      const k = by[t.d] || (by[t.d] = { pnl: 0, n: 0 }); k.pnl += t.pnl; k.n++;
+      const k = by[t.d] || (by[t.d] = { pnl: 0, n: 0, list: [] }); k.pnl += t.pnl; k.n++; k.list.push({ sym: t.sym, dir: t.dir, rr: t.rr, why: t.why, pnl: t.pnl });
       const m = t.d.slice(0, 7); if (ms.at(-1) !== m) ms.push(m);
     });
     W = trades.filter(t => t.pnl > 0).length; Ls = trades.filter(t => t.pnl < 0).length; rate = W + Ls ? W / (W + Ls) : 0;

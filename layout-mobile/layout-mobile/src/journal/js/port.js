@@ -2,13 +2,13 @@
   // port to Overview + Analytics. pnl = the amount typed in the trade form (album currency); only trades saved before that field existed fall back to R x 100.
   const ymd = ts => { const d = new Date(ts), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
   const real = () => T.filter(t => t[4] && t[4].ts && t[4].res).map(t => { const rr = t[4].res === 'profit' ? (t[4].rr || 1) : t[4].res === 'loss' ? -1 : 0, al = A[t[0]] || [];
-    return { a: t[0], sym: t[2], dir: t[4].dir || 'long', ts: t[4].ts, d: ymd(t[4].ts), rr, cur: al[3] || 'usd', pnl: t[4].pnl != null ? t[4].pnl : rr * 100 };   // trades saved before the P&L field existed keep the old R x 100 estimate
+    return { a: t[0], sym: t[2], dir: t[4].dir || 'long', ts: t[4].ts, d: ymd(t[4].ts), rr, cur: al[3] || 'usd', pnl: t[4].pnl != null ? t[4].pnl : rr * 100, why: t[4].why || '' };   // trades saved before the P&L field existed keep the old R x 100 estimate
   });
   window.Journal = {
     exit,
     symIcon: k => S[k] ? sym(k) : '<span class="sy" style="background:#3a3a3a">' + String(k).replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() + '</span>',
     albums: () => A.map((x, id) => ({ id, name: x[0], icon: x[1], cur: x[3] || 'usd', bal: x[4] || 0 })),
-    trades: (id = null) => real().filter(x => id === null || x.a === id).sort((x, y) => x.ts - y.ts).map(x => ({ sym: x.sym, dir: x.dir, d: x.d, rr: x.rr, pnl: x.pnl, cur: x.cur }))
+    trades: (id = null) => real().filter(x => id === null || x.a === id).sort((x, y) => x.ts - y.ts).map(x => ({ sym: x.sym, dir: x.dir, d: x.d, rr: x.rr, pnl: x.pnl, cur: x.cur, why: x.why }))
   };
 
   // data port for src/data/store.js. Plain rows, no DOM. hydrate() replaces everything, snapshot() = what the database should hold.

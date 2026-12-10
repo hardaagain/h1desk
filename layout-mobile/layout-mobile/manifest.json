@@ -63,6 +63,7 @@
    "parts": [
     "src/analytics/js/state.js",
     "src/analytics/js/charts.js",
+    "src/analytics/js/day-pop.js",
     "src/analytics/js/album-picker.js",
     "src/analytics/js/tabs.js"
    ]

@@ -39,6 +39,7 @@
 
   // calendar: day tint = pnl strength within the month
   function setCal() {
+    closeDay(true);
     const p = ms[ci].split('-'), y = +p[0], m = p[1] - 1, off = (new Date(y, m, 1).getDay() + 6) % 7, dim = new Date(y, m + 1, 0).getDate(), days = [];
     let tot = 0, cnt = 0, mx = 1;
     for (let d = 1; d <= dim; d++) { const b = by[`${y}-${pad(m + 1)}-${pad(d)}`]; days.push(b); if (b) { tot += b.pnl; cnt += b.n; mx = Math.max(mx, Math.abs(b.pnl)); } }
@@ -46,7 +47,8 @@
     const e = q('.an-ms'); e.className = 'an-ms ' + cl(tot); e.textContent = fm(tot, true) + ' · ' + cnt + (cnt === 1 ? ' trade' : ' trades');
     q('.an-cal').innerHTML = '<i></i>'.repeat(off) + days.map((b, i) => {
       const we = (off + i) % 7 > 4 ? ' we' : '';
-      return b ? `<div class="an-d ${b.pnl < 0 ? 'gd' : 'gu'}${we}" style="--a:${(.16 + .54 * Math.sqrt(Math.abs(b.pnl) / mx)).toFixed(2)}"><span>${i + 1}</span><b>${ab(b.pnl)}</b></div>` : `<div class="an-d${we}"><span>${i + 1}</span></div>`;
+      const k = `${y}-${pad(m + 1)}-${pad(i + 1)}`;
+      return b ? `<button type="button" class="an-d has ${b.pnl < 0 ? 'gd' : b.pnl > 0 ? 'gu' : 'be'}${we}" data-k="${k}" style="--a:${(.18 + .52 * Math.sqrt(Math.abs(b.pnl) / mx)).toFixed(2)}" aria-label="${lab(k)}: ${fm(b.pnl, true)}, ${b.n} ${b.n === 1 ? 'trade' : 'trades'}"><span>${i + 1}</span></button>` : `<div class="an-d${we}"><span>${i + 1}</span></div>`;
     }).join('');
     const nv = ct.querySelectorAll('.an-nv');
     nv[0].disabled = ci === 0; nv[1].disabled = ci === ms.length - 1;
@@ -76,6 +78,7 @@
 
   const SET = { win: setWin, equity: setEq, cal: setCal };
   function render() {
+    closeDay(true);
     if (!trades.length) { ct.innerHTML = `<div class="an-em">${ic('folder')}<div>No trades${sel === null ? '' : ' in ' + esc(albums.find(x => x.id === sel).name)} yet</div></div>`; return; }
     ct.innerHTML = V[tab](); SET[tab]();
   }
