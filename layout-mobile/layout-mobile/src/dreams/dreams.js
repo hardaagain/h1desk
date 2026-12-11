@@ -41,11 +41,11 @@
   function card(d, i, still) {
     const s = savedOf(d), r = d.target > 0 ? Math.min(1, s / d.target) : 0, done = d.target > 0 && s >= d.target, pc = done ? 100 : Math.floor(r * 100), im = d.imgs[0];
     return `<div class="dr-it dr-cd${done ? ' done' : ''}" role="button" tabindex="0" data-id="${d.id}" style="--k:${i}" aria-label="${esc(d.name)}, ${pc}% saved. Tap to open, hold for options">
-      <div class="dr-im">${im && im.src ? imgTag(im.src, im.tf) : ic('sparkles')}${done ? `<span class="dr-ok">${ic('check')}Achieved</span>` : ''}</div>
+      <div class="dr-im">${im && im.src ? imgTag(im.src, im.tf) : ic('sparkles')}</div>
       <div class="dr-bd">
-        <div class="dr-r1"><b class="dr-nm">${esc(d.name)}</b><span class="dr-pr">${Money.fmt(d.target, d.cur)}</span></div>
+        <div class="dr-r1"><b class="dr-nm">${esc(d.name)}</b><span class="dr-tag ${done ? 'ok' : pc >= 50 ? 'mid' : ''}">${done ? 'Achieved' : pc + '%'}</span></div>
         <div class="dr-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><i class="dr-fl" style="width:${still ? (r * 100).toFixed(2) + '%' : 0}" data-w="${(r * 100).toFixed(2)}%"></i></div>
-        <div class="dr-r2"><span><b>${Money.fmt(s, d.cur)}</b> saved</span><span>${pc}%</span></div>
+        <div class="dr-r2"><span><b>${Money.fmt(s, d.cur)}</b> saved</span><span>of ${Money.fmt(d.target, d.cur)}</span></div>
       </div></div>`;
   }
 
