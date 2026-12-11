@@ -26,3 +26,6 @@ html, body {
   border-radius: var(--panel-radius);
   overflow: auto;
 }
+/* no visible scrollbars anywhere; scrolling itself still works */
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none}

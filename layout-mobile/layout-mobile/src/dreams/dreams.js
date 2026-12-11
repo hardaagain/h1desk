@@ -101,7 +101,11 @@
   // add / edit
   const pickHtml = () => F.src
     ? `<div class="dr-pk has" id="dr-pk">${imgTag(F.src, F.tf && tfStr(F.tf))}<label class="dr-ch" for="dr-f">${ic('pencil')}Change</label></div>
-<div class="dr-adj"><div class="jm-cs"><button class="jm-c" type="button" data-fx="fill" aria-pressed="false">Fill</button><button class="jm-c" type="button" data-fx="fit" aria-pressed="false">Fit</button></div><input class="dr-z" id="dr-z" type="range" min="100" max="300" step="1" value="100" aria-label="Zoom" disabled><div class="dr-tip">Drag the picture to move it</div></div>`
+<div class="dr-adj"><div class="jm-cs"><button class="jm-c" type="button" data-fx="fill" aria-pressed="false">Fill</button><button class="jm-c" type="button" data-fx="fit" aria-pressed="false">Fit</button></div>
+<div class="dr-sl"><span>Zoom</span><input class="dr-z" id="dr-z" type="range" min="100" max="300" step="1" value="100" aria-label="Zoom" disabled></div>
+<div class="dr-sl"><span>Left / Right</span><input class="dr-z" id="dr-px" type="range" min="0" max="100" step="1" value="50" aria-label="Move left or right" disabled></div>
+<div class="dr-sl"><span>Up / Down</span><input class="dr-z" id="dr-py" type="range" min="0" max="100" step="1" value="50" aria-label="Move up or down" disabled></div>
+<div class="dr-tip">Or drag the picture. A direction only moves when the picture is bigger than the card, so zoom in first.</div></div>`
     : `<label class="dr-pk" id="dr-pk" for="dr-f" tabindex="0">${ic('image-plus')}<span>Add image</span></label>`;
   function paint() {
     q('#dr-pw').innerHTML = pickHtml();
@@ -113,6 +117,8 @@
     const t = F && F.tf, im = q('#dr-pk img'), z = q('#dr-z'); if (!t || !im || !z) return;
     const fz = fitZ(t.ar), lo = Math.floor(Math.min(1, fz) * 100);
     z.min = lo; z.value = Math.round(clamp(t.z, lo / 100, 3) * 100); z.disabled = false;
+    const g = geo(t);   // a direction can only move when the picture is wider / taller than the card
+    [['#dr-px', t.x, g.wp], ['#dr-py', t.y, g.hp]].forEach(([id, v, sz]) => { const e = q(id); e.value = Math.round(v * 100); e.disabled = Math.abs(sz - 100) < .5; });
     im.classList.add('fx'); im.setAttribute('style', imgStyle(t));
     dlg.querySelectorAll('[data-fx]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fx === 'fill' ? Math.abs(t.z - 1) < .01 : Math.abs(t.z - fz) < .01 && Math.abs(fz - 1) >= .01));
   }
@@ -130,7 +136,12 @@
   }
   function onInput(e) {
     const w = e.target.closest('.jm-in'); if (w) w.classList.remove('bad');
-    if (e.target.id === 'dr-z' && F && F.tf) { F.tf.z = +e.target.value / 100; syncAdj(); }
+    if (!F || !F.tf) return;
+    if (e.target.id === 'dr-z') F.tf.z = +e.target.value / 100;
+    else if (e.target.id === 'dr-px') F.tf.x = +e.target.value / 100;
+    else if (e.target.id === 'dr-py') F.tf.y = +e.target.value / 100;
+    else return;
+    syncAdj();
   }
 
   function open(id) {
