@@ -94,7 +94,9 @@ async def main():
         assert len(gc) == 1 and gc[0]['dream_id'] == dr[0]['id'], ('allocated', tr)
         await tiles.nth(0).click(); await pg.wait_for_timeout(800)
         assert (await pg.locator('.dr-r2').first.inner_text()).startswith('$250'), 'bar counts the allocated profit'
-        await pg.locator('.dr-cd').click(); await pg.wait_for_timeout(700); await pg.locator('[data-del]').click(); await pg.locator('[data-del]').click(); await pg.wait_for_timeout(2200)
+        cb = await pg.locator('.dr-cd').bounding_box(); await pg.mouse.move(cb['x'] + cb['width'] / 2, cb['y'] + cb['height'] / 2); await pg.mouse.down(); await pg.wait_for_timeout(700); await pg.mouse.up(); await pg.wait_for_timeout(500)
+        assert await pg.evaluate("document.body.classList.contains('dract')"), 'hold opens the action bar'
+        dbb = await pg.locator('#drj-dl').bounding_box(); await pg.mouse.move(dbb['x'] + dbb['width'] / 2, dbb['y'] + dbb['height'] / 2); await pg.mouse.down(); await pg.wait_for_timeout(1500); await pg.mouse.up(); await pg.wait_for_timeout(2200)
         d = await db(); assert d['t']['dreams'] == [] and all(t['dream_id'] is None for t in d['t']['trades']), ('dream deleted, link cleared', d['t']['trades'])
         # 5. sign out: page reloads behind the login gate
         await pg.locator('#settings .nb-tile').click(); await pg.wait_for_timeout(1200)

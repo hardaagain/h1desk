@@ -1,0 +1,13 @@
+/* src/dreams/dreams-actions.css — Dreams: hold-a-card action bar (copy of the Playbook one; ids drj-*, state classes dract / drhold / drsel; the .j-* pieces are shared) */
+body.dract #nav .nb,body.dract #settings .nb{opacity:0;transform:translateY(14px);visibility:hidden;pointer-events:none;transition:opacity .25s,transform .45s var(--ease,cubic-bezier(.22,1,.36,1)),visibility 0s linear .25s}
+.nav-host .nb.dract{position:absolute;left:50%;bottom:0;opacity:0;transform:translate(-50%,14px);visibility:hidden;pointer-events:none}
+body.dract .nav-host .nb.dract{opacity:1;transform:translate(-50%,0);visibility:visible;pointer-events:auto;transition-delay:0s}
+body.drhold .panel{overflow:hidden}
+.dract #drj-sa{display:none}
+body.drsel #drj-sa{display:grid}
+body.drsel #drj-ed,body.drsel #drj-sl{display:none}
+body.drsel .j-cn{display:block}
+.nb.dract .nb-tile{color:var(--nav-fg)}
+.nb.dract #drj-cx{color:var(--nav-muted)}
+.nb.dract .nb-tile.j-dg{color:#f09595}
+.nb.dract .nb-tile.j-dg.go{color:#fff}

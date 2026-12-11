@@ -11,6 +11,7 @@
   "src/sheet/sheet.mobile.css",
   "src/overview/overview.css",
   "src/dreams/dreams.css",
+  "src/dreams/dreams-actions.css",
   "src/journal/journal.css",
   "src/journal/journal-actions.css",
   "src/journal/journal-modal.css",
