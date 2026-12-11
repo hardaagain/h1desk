@@ -98,7 +98,7 @@ So a fragment may use any variable or function from the other fragments of the s
 To cut a page into real modules later you must first pass shared state explicitly. Not done yet on purpose (no refactor risk).
 
 ## Do not revert (measured decisions)
-- No `backdrop-filter` on layers that move or fade: `.sheet` (alpha .95), `.sh-back`, `.jm-back` `.jv-back` `.pm-back` (dim .84). It dropped frames (sheet: 13 late frames per 105 down to 1.7).
+- Backdrops `.sh-back` `.jm-back` `.jv-back` `.pm-back` blur what is behind them (`backdrop-filter`) **on purpose** (owner's decision). Keep the blur, even though it costs frames (the sheet measured 13 late frames per 105 with blur, 1.7 without). The moving `.sheet` itself has no `backdrop-filter` (alpha .95): keep it that way.
 - Toast liquid: geometry is cached in `place()`, the toast rect is computed from its transform. No `getBoundingClientRect` inside the per-frame render (it forced layout every frame).
 - Page transition: `Pages.show` makes a ghost clone of the old page (`.pg-ghost`). The ghost keeps the same ids on purpose (CSS is scoped by `#pg-NAME`); the router only touches `.panel > .pg`. Interrupts continue from the live value. Reduced motion = cross-fade.
 - Playbook's action bar is a copy of the Journal's: ids `pbj-*`, body state classes `pjact` `pjhold` `pjsel`. Never share ids or state classes between the two.
