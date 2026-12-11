@@ -5,7 +5,7 @@
 padding:max(var(--bezel-size),env(safe-area-inset-top)) max(var(--bezel-size),env(safe-area-inset-right)) max(var(--bezel-size),env(safe-area-inset-bottom)) max(var(--bezel-size),env(safe-area-inset-left));
 visibility:hidden;pointer-events:none;transition:visibility 0s .35s}
 .jv-root.open{visibility:visible;pointer-events:auto;transition-delay:0s}
-.jv-back{position:absolute;inset:0;background:rgb(0 0 0/.84);opacity:0;transition:opacity .3s}
+.jv-back{position:absolute;inset:0;background:rgb(0 0 0/.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .3s}
 .jv-root.open .jv-back{opacity:1}
 .jv-root svg.ic{width:1em;height:1em;display:block;flex:none}
 .jv-x{appearance:none;position:absolute;top:max(var(--bezel-size),env(safe-area-inset-top));right:max(var(--bezel-size),env(safe-area-inset-right));z-index:2;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;border:1px solid rgb(255 255 255/.1);background:rgb(26 26 26/.85);color:#f2f2f2;font-size:16px;cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;transition:transform .45s cubic-bezier(.34,1.56,.64,1),background .15s}
