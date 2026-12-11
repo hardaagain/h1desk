@@ -82,7 +82,7 @@ async def main():
         assert not await pg.locator('#data-banner').is_visible() and len((await db())['t']['trades']) == 1, 'retry succeeded'
         # 4b. dreams: create one, allocate a profit trade to it (dream is written before the trade that points to it), delete the dream -> the link is cleared
         await tiles.nth(0).click(); await pg.wait_for_timeout(800); await pg.locator('.ov-tbn[data-t=dreams]').click(); await pg.wait_for_timeout(500)
-        await pg.locator('.dr-new').click(); await pg.wait_for_timeout(700); await pg.fill('#dr-n', 'Car'); await pg.fill('#dr-t', '1000')
+        await pg.locator('#ov-add').click(); await pg.wait_for_timeout(700); await pg.fill('#dr-n', 'Car'); await pg.fill('#dr-t', '1000')
         await pg.locator('.jm-root.open [data-s]').click(); await pg.wait_for_timeout(2200)
         d = await db(); dr = d['t']['dreams']
         assert len(dr) == 1 and dr[0]['name'] == 'Car' and dr[0]['target'] == 1000 and dr[0]['currency'] == 'usd' and dr[0]['user_id'] == uidv, dr

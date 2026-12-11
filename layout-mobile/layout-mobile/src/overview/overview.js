@@ -16,6 +16,7 @@
     long: '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
     short: '<path d="m7 7 10 10"/><path d="M17 7v10H7"/>',
     down: '<path d="m6 9 6 6 6-6"/>',
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
     monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
     sparkles: '<path d="M9.94 14.34 9 17l-.94-2.66a2 2 0 0 0-1.4-1.4L4 12l2.66-.94a2 2 0 0 0 1.4-1.4L9 7l.94 2.66a2 2 0 0 0 1.4 1.4L14 12l-2.66.94a2 2 0 0 0-1.4 1.4z"/><path d="M19 3v4"/><path d="M21 5h-4"/><path d="M19 17v4"/><path d="M21 19h-4"/>'
   };
@@ -45,7 +46,7 @@
   const TABS = [['overview', 'monitor', 'Desk'], ['dreams', 'sparkles', 'Dreams']];
   function shell() {
     if (pg.querySelector('.ov-bd')) return;
-    pg.innerHTML = `<div class="ov-tb"><div class="ov-seg"><div class="ov-tabs" role="tablist" style="--i:${tab === 'dreams' ? 1 : 0}"><span class="ov-th"></span>${TABS.map(([k, i, l]) => `<div class="ov-tbn" role="tab" tabindex="0" data-t="${k}" aria-selected="${k === tab}">${ic(i)}${l}</div>`).join('')}</div></div></div><div class="ov-bd"></div>`;
+    pg.innerHTML = `<div class="ov-tb"><div class="ov-seg${tab === 'dreams' ? ' on' : ''}"><div class="ov-tabs" role="tablist" style="--i:${tab === 'dreams' ? 1 : 0}"><span class="ov-th"></span>${TABS.map(([k, i, l]) => `<div class="ov-tbn" role="tab" tabindex="0" data-t="${k}" aria-selected="${k === tab}">${ic(i)}${l}</div>`).join('')}</div><div class="ov-adw"${tab === 'dreams' ? '' : ' inert'}><span class="ov-dv"></span><div class="ov-ad" id="ov-add" role="button" tabindex="0" aria-label="New dream">${ic('plus')}</div></div></div></div><div class="ov-bd"></div>`;
   }
   function render() {
     shell();
@@ -131,10 +132,11 @@
     tab = t; open = false; off = 0;
     const tabs = pg.querySelector('.ov-tabs'); tabs.style.setProperty('--i', t === 'dreams' ? 1 : 0);
     tabs.querySelectorAll('.ov-tbn').forEach(x => x.setAttribute('aria-selected', x.dataset.t === t));
+    pg.querySelector('.ov-seg').classList.toggle('on', t === 'dreams'); pg.querySelector('.ov-adw').inert = t !== 'dreams';   // the + sits next to the tabs, only on Dreams
     render(); layout();
   }
-  pg.addEventListener('click', e => { const b = e.target.closest('.ov-tbn'); if (b) setTab(b.dataset.t); });
-  pg.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.ov-tbn')) { e.preventDefault(); setTab(e.target.dataset.t); } });
+  pg.addEventListener('click', e => { const b = e.target.closest('.ov-tbn'); if (b) setTab(b.dataset.t); else if (e.target.closest('.ov-ad')) Dreams.add(); });
+  pg.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.ov-tbn,.ov-ad')) { e.preventDefault(); e.target.matches('.ov-ad') ? Dreams.add() : setTab(e.target.dataset.t); } });
   const enter = () => { open = false; off = 0; render(); layout(); };
   enter();
   window.OverviewPage = { enter };

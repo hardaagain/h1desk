@@ -51,7 +51,7 @@
 
   function draw(still) {
     if (!host || !host.isConnected) return;
-    host.innerHTML = `<div class="dr-ls${still ? ' still' : ''}">${D.map((d, i) => card(d, i, still)).join('')}<button class="dr-it dr-new" type="button" data-new style="--k:${D.length}">${ic('plus')}<span>New dream</span></button>${D.length ? '' : '<p class="dr-hint">Add something you are trading for. Then pick it under "Allocate to" when you log a profitable trade, and the bar fills.</p>'}</div>`;
+    host.innerHTML = `<div class="dr-ls${still ? ' still' : ''}">${D.map((d, i) => card(d, i, still)).join('')}${D.length ? '' : '<div class="dr-it ov-lg ov-em" style="--k:0">No dreams yet</div><p class="dr-hint">Tap + to add something you are trading for. Then pick it under "Allocate to" when you log a profitable trade, and the bar fills.</p>'}</div>`;
     if (!still) requestAnimationFrame(() => requestAnimationFrame(() => host && host.querySelectorAll('.dr-fl').forEach(b => { b.style.width = b.dataset.w; })));   // bars grow from empty
   }
 
@@ -293,11 +293,11 @@
     } else if (e.type === 'pointermove') { if (ptm && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) cancel(); }
     else if (e.type === 'click') {
       const it = e.target.closest('.dr-cd');
-      if (!it) { if (e.target.closest('.dr-new') && held === null && !sm) open(); return; }
+      if (!it) return;
       if (sm) { const i = it.dataset.id; sset.has(i) ? sset.delete(i) : sset.add(i); sel(); buzz(8); return; }
       if (held === null) view(it.dataset.id);
     } else if (e.type === 'keydown') {
-      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.dr-cd,.dr-new')) { e.preventDefault(); e.target.click(); }
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.dr-cd')) { e.preventDefault(); e.target.click(); }
     } else if (e.type === 'contextmenu') e.preventDefault();
     else cancel();
   }
@@ -323,6 +323,7 @@
     list: () => D.map(d => ({ id: d.id, name: d.name, cur: d.cur })),
     has: id => D.some(d => d.id === id),
     setSource(s) { SRC = s; draw(); },
+    add() { if (held === null && !sm) open(); },
     onChange: fn => { subs.add(fn); return () => subs.delete(fn); },
     mount(el) {
       if (host !== el) exit();
