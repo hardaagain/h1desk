@@ -62,6 +62,7 @@
     root = document.createElement('div'); root.className = 'jm-root';
     root.innerHTML = '<div class="jm-back"></div><div class="jm" role="dialog" aria-modal="true" tabindex="-1"></div>';
     document.body.appendChild(root); dlg = root.querySelector('.jm');
+    void root.offsetWidth;   // style the closed state first, or the first open has no transition
     root.querySelector('.jm-back').addEventListener('click', () => close());
     dlg.addEventListener('click', onDlg);
     dlg.addEventListener('change', onFile);

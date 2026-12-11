@@ -3,7 +3,7 @@
     root = document.createElement('div');
     root.className = 'pm-root';
     root.innerHTML = `<div class="pm-back"></div><section class="pm" role="dialog" aria-modal="true" aria-labelledby="pm-tt" tabindex="-1"><div class="pm-h"><div class="pm-t" id="pm-tt"></div><button class="pm-x" type="button" aria-label="Close">${ic('x')}</button></div><div class="pm-b"><div class="pm-fld"><div><label class="pm-l" for="pm-n"></label><div class="pm-in"><input id="pm-n" maxlength="80" autocomplete="off"></div></div><div><label class="pm-l" for="pm-d"></label><div class="pm-in ta"><textarea id="pm-d" maxlength="600"></textarea></div></div><div id="pm-im"><div class="pm-l">Images <span>up to ${MAX}</span></div><div class="pm-ig"></div></div></div><div class="pm-vw" hidden></div></div><div class="pm-f"><button class="pm-bt pri" type="button">Save</button></div></section>`;
-    body.append(root);
+    body.append(root); void root.offsetWidth;   // style the closed state first, or the first open has no transition
     const q = s => root.querySelector(s);
     el = { tt: q('#pm-tt'), n: q('#pm-n'), d: q('#pm-d'), nl: q('label[for=pm-n]'), dl: q('label[for=pm-d]'), im: q('#pm-im'), g: q('.pm-ig'), sv: q('.pri'), f: q('.pm-fld'), vw: q('.pm-vw'), dg: q('.pm'), ft: q('.pm-f') };
     q('.pm-back').onclick = q('.pm-x').onclick = close;
