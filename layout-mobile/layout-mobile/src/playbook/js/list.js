@@ -25,7 +25,11 @@
   let seq = 10, tab = 'model', tm = 0, tt = 0, dt = 0, held = null, sm = false, sset = new Set(), ht = 0, pt = 0;
   const subs = new Set(), emit = () => subs.forEach(f => f());
   const all = () => [].concat(D.model, D.logic, D.notes);
+  let SRC = { trades: [] }, ST = {}, sig = '';                      // trades from the Journal -> win / loss per model
+  const stats = () => { const m = {}; (SRC.trades || []).forEach(t => (t.reasons || []).forEach(id => { const x = m[id] || (m[id] = { w: 0, l: 0 }); if (t.res === 'profit') x.w++; else if (t.res === 'loss') x.l++; })); return m; };   // breakeven counts as neither
   window.Playbook = {
+    setSource(s) { SRC = s; render(); },
+    sync() { if (JSON.stringify(stats()) !== sig) render(); },   // the Journal changed: redraw only if a model's numbers moved
     reasons: () => D.model.concat(D.logic).map(x => ({ ...x })),
     get: id => { const x = all().find(i => i.id === id); return x && { ...x }; },
     notes: () => D.notes.map(x => ({ ...x })),
@@ -43,14 +47,14 @@
   const CARD = {
     model: (m, i) => {
       const n = m.imgs.length;
-      return `<div class="pb-it pb-mr" role="button" tabindex="0" data-id="${m.id}" style="--k:${i}" aria-label="Open model ${esc(m.name)}"><div class="pb-im${n ? '' : ' no'}">${n ? im(m.imgs[0]) + `<span class="pb-ch">${ic('layers')}${n}</span>` : ic('layers')}</div><div class="pb-mb"><div class="pb-nm">${esc(m.name)}</div>${m.desc ? `<div class="pb-ds">${esc(m.desc)}</div>` : ''}</div></div>`;
+      return `<div class="pb-it pb-mr" role="button" tabindex="0" data-id="${m.id}" style="--k:${i}" aria-label="Open model ${esc(m.name)}"><div class="pb-im${n ? '' : ' no'}">${n ? im(m.imgs[0]) + `<span class="pb-ch">${ic('layers')}${n}</span>` : ic('layers')}</div><div class="pb-mb"><div class="pb-nm">${esc(m.name)}</div>${m.desc ? `<div class="pb-ds">${esc(m.desc)}</div>` : ''}${(() => { const x = ST[m.id] || { w: 0, l: 0 }; return `<div class="pb-st"><div><i>win rate</i><b>${x.w + x.l ? Math.round(100 * x.w / (x.w + x.l)) + '%' : '\u2014'}</b></div><div><i>win</i><b>${x.w}</b></div><div><i>losses</i><b>${x.l}</b></div></div>`; })()}</div></div>`;
     },
     logic: (m, i) => `<div class="pb-it pb-lg" role="button" tabindex="0" data-id="${m.id}" style="--k:${i}" aria-label="Open logic ${esc(m.name)}"><div class="pb-ey">${ic('bulb')}Tip ${String(i + 1).padStart(2, '0')}</div><div class="pb-nm">${esc(m.name)}</div>${m.desc ? `<div class="pb-bt">${esc(m.desc)}</div>` : ''}${m.imgs.length ? `<div class="pb-tm">${m.imgs.map(x => `<span>${im(x)}</span>`).join('')}</div>` : ''}</div>`,
     notes: (m, i) => `<div class="pb-it pb-nt" role="button" tabindex="0" data-id="${m.id}" style="--k:${i}" aria-label="Open note ${esc(m.name)}"><span class="pb-bar"></span><div><div class="pb-nm">${esc(m.name)}</div>${m.desc ? `<div class="pb-bt">${esc(m.desc)}</div>` : ''}</div>${ic('bell')}</div>`
   };
   const ct = $('ct'), sg = $('sg');
   function render() {
-    const l = D[tab];
+    const l = D[tab]; ST = stats(); sig = JSON.stringify(ST);
     ct.dataset.t = tab;
     ct.innerHTML = l.length ? l.map(CARD[tab]).join('') : `<div class="pb-em">${ic(C[tab].ic)}<div>No ${C[tab].one}s yet. Tap + to add one.</div></div>`;
   }

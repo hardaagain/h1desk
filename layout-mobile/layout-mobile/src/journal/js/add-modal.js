@@ -79,6 +79,8 @@
     f.vy = f.y; f.vm = f.m;
     const dl = window.Dreams ? Dreams.list() : [], eh = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
     f.dr = ed && m && m.dream && dl.some(x => x.id === m.dream) ? m.dream : null;   // goal this profit is allocated to
+    const rl = window.Playbook ? Playbook.reasons() : [];                            // models + logic the trade can be tagged with
+    f.rs = new Set(ed && m && m.reasons ? m.reasons.filter(id => rl.some(x => x.id === id)) : []);
     const wcol = (id, len, cur, lb) => `<div class="jm-wc" id="${id}" tabindex="0" role="listbox" aria-label="${lb}">${Array.from({ length: len }, (_, i) => `<button class="jm-wi${i === cur ? ' on' : ''}" type="button" tabindex="-1" data-wi="${i}">${p2(i)}</button>`).join('')}</div>`;
     const segH = (id, aria, attr, cur, opts) => `<div class="jm-seg${cur ? '' : ' none'}" id="${id}" data-v="${cur || ''}" style="--n:${opts.length};--i:${Math.max(0, opts.findIndex(o => o[0] === cur))}" role="group" aria-label="${aria}"><span class="jm-th"></span>${opts.map(([k, l, i]) => `<button type="button" data-${attr}="${k}" aria-pressed="${k === cur}">${i ? ic(i) : ''}${l}</button>`).join('')}</div>`;
     const chip = (a, v, on, inner) => `<button class="jm-c" type="button" data-${a}="${v}" aria-pressed="${on}">${inner}</button>`;
@@ -96,6 +98,7 @@
 <div><div class="jm-l">Result</div>${segH('jm-rs', 'Result', 'r', f.res, [['profit', 'Profit'], ['loss', 'Loss'], ['be', 'Breakeven']])}</div>
 <div><label class="jm-l" for="jm-pl">P&amp;L</label><div class="jm-in"><span class="jm-pf" id="jm-pc">${Money.sym(A[f.al][3])}</span><input id="jm-pl" inputmode="decimal" autocomplete="off" placeholder="0"></div></div>
 ${dl.length ? `<div id="jm-alw"${f.res === 'profit' ? '' : ' hidden'}><div class="jm-l">Allocate to</div><div class="jm-cs">${chip('gl', '', !f.dr, 'None')}${dl.map(x => chip('gl', x.id, x.id === f.dr, ic('sparkles') + eh(x.name))).join('')}</div></div>` : ''}
+${rl.length ? `<div><div class="jm-l">Model &amp; logic</div><div class="jm-cs">${rl.map(x => chip('rs', x.id, f.rs.has(x.id), ic(x.type === 'model' ? 'layers' : 'checks') + '<span class="jm-t">' + eh(x.name) + '</span>')).join('')}</div></div>` : ''}
 <div><label class="jm-l" for="jm-why">Reason</label><div class="jm-in ta"><textarea id="jm-why" maxlength="500" placeholder="Why did you take this trade?"></textarea></div></div>
 <div>
   <div class="jm-2">
@@ -123,7 +126,7 @@ ${dl.length ? `<div id="jm-alw"${f.res === 'profit' ? '' : ' hidden'}><div class
     const pv = num('#jm-pl'), pnl = f.res === 'be' ? 0 : pv == null ? null : (f.res === 'loss' ? -1 : 1) * Math.abs(pv);   // typed without a sign: the Result decides + or −
     const tm = p2(f.h) + ':' + p2(f.mi), h = f.h, mi = f.mi;
     const label = f.d + ' ' + MON[f.m] + (f.y !== new Date().getFullYear() ? ' ' + f.y : '') + ' · ' + tm;
-    const entry = [f.al, Math.max(1, f.imgs.length), f.sy, label, { imgs: f.imgs.map(x => x.src ? { src: x.src, tf: x.tf } : { svg: x.svg, tf: x.tf }), rr: num('#jm-rr'), pnl: pnl, dream: f.res === 'profit' ? (f.dr || null) : null, en: num('#jm-en'), ex: num('#jm-ex'), res: f.res, dir: f.dir, ses: f.ses, why: q('#jm-why').value.trim(), ts: new Date(f.y, f.m, f.d, +h, +mi).getTime() }];
+    const entry = [f.al, Math.max(1, f.imgs.length), f.sy, label, { imgs: f.imgs.map(x => x.src ? { src: x.src, tf: x.tf } : { svg: x.svg, tf: x.tf }), rr: num('#jm-rr'), pnl: pnl, dream: f.res === 'profit' ? (f.dr || null) : null, en: num('#jm-en'), ex: num('#jm-ex'), res: f.res, dir: f.dir, ses: f.ses, why: q('#jm-why').value.trim(), reasons: [...f.rs], hadReasons: f.edit !== null && !!T[f.edit][4] && !!(T[f.edit][4].hadReasons || (T[f.edit][4].reasons || []).length), ts: new Date(f.y, f.m, f.d, +h, +mi).getTime() }];
     const ed = f.edit !== null;
     if (ed && T[f.edit][4]) entry[4].id = T[f.edit][4].id;   // keep the row id: the store updates the row instead of inserting a new one
     if (ed) { f.orig.forEach(u => { if (!f.imgs.some(x => x.src === u)) URL.revokeObjectURL(u); }); T[f.edit] = entry; }   // stays in place
@@ -153,6 +156,7 @@ ${dl.length ? `<div id="jm-alw"${f.res === 'profit' ? '' : ' hidden'}><div class
     else if ('tv' in d) { f.imgs[+dd.dataset.i].tf = d.tv; ddClose(); imgs(); }
     else if ('r' in d) { f.res = d.r; q('#jm-rs').dataset.v = d.r; segSet(t); const w = q('#jm-alw'); if (w) w.hidden = f.res !== 'profit'; }
     else if ('gl' in d) { f.dr = d.gl || null; pick(t); }
+    else if ('rs' in d) { f.rs.has(d.rs) ? f.rs.delete(d.rs) : f.rs.add(d.rs); t.setAttribute('aria-pressed', f.rs.has(d.rs)); }   // several allowed, tap again to remove
     else if ('dr' in d) { f.dir = d.dr; q('#jm-sd').dataset.v = d.dr; segSet(t); }
     else if ('ss' in d) { f.ses = f.ses === d.ss ? null : d.ss; q('#jm-ss').dataset.v = f.ses || ''; segSet(t, !f.ses); }   // tap again to clear
     else if (t.id === 'jm-dt' || t.id === 'jm-tb') {

@@ -112,3 +112,6 @@ create policy "own rows" on public.trades for all to authenticated
   with check (user_id = auth.uid()
     and exists (select 1 from public.albums a where a.id = album_id and a.user_id = auth.uid())
     and (dream_id is null or exists (select 1 from public.dreams d where d.id = dream_id and d.user_id = auth.uid())));
+
+-- trade -> Playbook models / logic (see migrations/trade-reasons.sql)
+alter table public.trades add column if not exists reason_ids uuid[] not null default '{}';
