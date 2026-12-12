@@ -4,6 +4,7 @@
   "src/layout/fonts.css",
   "src/layout/layout.css",
   "src/layout/layout.mobile.css",
+  "src/layout/card.css",
   "src/nav-bar/nav-bar.css",
   "src/nav-bar/nav-bar.mobile.css",
   "src/toast/toast.css",

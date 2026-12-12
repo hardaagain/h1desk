@@ -1,6 +1,6 @@
 /* src/overview/overview.css — Overview page */
 /* overview/overview.css (Overview page, beta version) */
-#pg-overview{isolation:isolate;--xs:4px;--sm:8px;--md:12px;--lg:16px;--xl:24px;--up:#5fd38d;--dn:#e24b4a;position:relative;min-height:100%;padding:var(--lg) var(--lg) 108px;color:var(--fg);font-family:var(--font)"Segoe UI",sans-serif;line-height:1.4;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+#pg-overview{isolation:isolate;--xs:4px;--sm:8px;--md:12px;--lg:16px;--xl:24px;position:relative;min-height:100%;padding:var(--lg) var(--lg) 108px;color:var(--fg);font-family:var(--font)"Segoe UI",sans-serif;line-height:1.4;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 #pg-overview svg.ic{width:1em;height:1em;flex:none;display:block}
 #pg-overview .pos{color:var(--up)}
 #pg-overview .neg{color:var(--dn)}

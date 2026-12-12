@@ -9,7 +9,7 @@
     "trending-up": "<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>",
     "trending-down": "<path d=\"M16 17h6v-6\"/><path d=\"m22 17-8.5-8.5-5 5L2 7\"/>"
   });
-  const RC = { profit: '#5fd08a', loss: '#e24b4a', be: '#8c8c8c' };
+  const RC = { profit: '#5fd38d', loss: '#e24b4a', be: '#8c8c8c' };
   const ic = n => '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
   const pg = document.getElementById('pg-journal'), body = document.body, panel = document.querySelector('.panel');
   const $ = id => document.getElementById('j-' + id);

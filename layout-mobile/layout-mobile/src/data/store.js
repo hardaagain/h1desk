@@ -34,7 +34,7 @@
   async function run() {
     if (!ready) return;
     for (const src of new Set(rows().srcs)) {
-      if (!src.startsWith('blob:') || pathOf.has(src) || bad.has(src)) continue;
+      if (!/^(blob|data):/.test(src) || pathOf.has(src) || bad.has(src)) continue;   // blob: from a picker, data: from anywhere else
       try { pathOf.set(src, await upload(src)); } catch (e) { bad.add(src); banner('Image upload failed: ' + (e.message || e)); }
     }
     const s = rows(), a = diff('albums', s.albums), t = diff('trades', s.trades), p = diff('items', s.items), r = diff('dreams', s.dreams);

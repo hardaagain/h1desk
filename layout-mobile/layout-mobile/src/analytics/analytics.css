@@ -30,7 +30,7 @@
 .an-it.sl{filter:drop-shadow(0 0 10px rgb(255 255 255/.4)) drop-shadow(0 0 22px rgb(255 255 255/.22))}
 @media (prefers-reduced-motion:reduce){.an-th,.an-ct{transition:none}.an-ct.in-l,.an-ct.in-r,.an-ct .an-it{animation:none}}
 
-#pg-analytics{--xs:4px;--sm:8px;--md:12px;--lg:16px;--xl:24px;--up:#5fd38d;--dn:#e24b4a;isolation:isolate;position:relative;min-height:100%;padding:16px 16px 108px;color:var(--fg);font-family:var(--font)"Segoe UI",sans-serif;line-height:1.4;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+#pg-analytics{--xs:4px;--sm:8px;--md:12px;--lg:16px;--xl:24px;isolation:isolate;position:relative;min-height:100%;padding:16px 16px 108px;color:var(--fg);font-family:var(--font)"Segoe UI",sans-serif;line-height:1.4;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 #pg-analytics svg.ic{width:1em;height:1em;flex:none;display:block}
 #pg-analytics [role="tab"],#pg-analytics .an-nv{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;outline:0}
 #pg-analytics .pos{color:var(--up)}

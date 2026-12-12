@@ -57,8 +57,8 @@ button.jm-in:focus-visible,.jm-c:focus-visible,.jm-bt:focus-visible,.jm-x:focus-
 .jm-seg button svg.ic{font-size:14px}
 .jm-seg button:focus-visible{box-shadow:inset 0 0 0 2px rgb(255 255 255/.5)}
 .jm-seg [aria-pressed="true"]{color:#f2f2f2}
-.jm-seg [data-r="profit"][aria-pressed="true"]{color:#5fd08a}
-.jm-seg [data-r="loss"][aria-pressed="true"]{color:#e24b4a}
+.jm-seg [data-r="profit"][aria-pressed="true"]{color:var(--up)}
+.jm-seg [data-r="loss"][aria-pressed="true"]{color:var(--dn)}
 /* collapsible panel (calendar / time): height 0fr -> 1fr, so it slides open and closed */
 .jm-col{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .45s cubic-bezier(.32,.72,0,1),opacity .3s,visibility 0s .45s}
 .jm-col.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}

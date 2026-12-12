@@ -41,9 +41,9 @@
     el.tt.innerHTML = ic(c.ic) + c.label;
     el.f.hidden = true; el.ft.hidden = true; el.vw.hidden = false; el.dg.classList.add('pv');
     const k = ST[x.id] || { w: 0, l: 0 }, n = k.w + k.l, r = n ? Math.round(100 * k.w / n) : 0, nI = x.imgs.length;
-    const gal = nI ? `<div class="pm-vg"><div class="pm-vs">${x.imgs.map(m => `<div class="pm-vi">${im(m)}</div>`).join('')}</div><span class="pb-ch pm-vc">${ic('layers')}<span><b>1</b>${nI > 1 ? '/' + nI : ''}</span></span></div>` : '';
+    const gal = nI ? `<div class="pm-vg"><div class="pm-vs bz-tray">${x.imgs.map(m => `<div class="pm-vi">${im(m)}</div>`).join('')}</div><span class="bz-chip pb-ch pm-vc">${ic('layers')}<span><b>1</b>${nI > 1 ? '/' + nI : ''}</span></span></div>` : '';
     const head = `<div class="pm-vh"><div class="pm-vn">${esc(x.name)}</div>${x.type === 'logic' && n ? `<span class="pb-lr"><i>win rate</i><b>${r}%</b></span>` : ''}</div>${x.desc ? `<div class="pm-vt">${esc(x.desc)}</div>` : ''}`;
-    const foot = x.type === 'model' ? `<div class="pb-st"><div><i>win rate</i><b>${n ? r + '%' : '\u2014'}</b></div><div><i>win</i><b>${k.w}</b></div><div><i>losses</i><b>${k.l}</b></div></div>`
+    const foot = x.type === 'model' ? `<div class="bz-st pb-st"><div><i>win rate</i><b>${n ? r + '%' : '\u2014'}</b></div><div><i>win</i><b>${k.w}</b></div><div><i>losses</i><b>${k.l}</b></div></div>`
       : x.type === 'logic' ? `<div class="pb-lb"><div class="pb-bar2"><i style="width:${r}%"></i></div><div class="pb-lt"><span>${n ? k.w + ' win' : 'No trades yet'}</span>${n ? `<span>${k.l} ${k.l === 1 ? 'loss' : 'losses'}</span>` : ''}</div></div>` : '';
     el.vw.innerHTML = gal + `<div class="pm-vb">${head}</div>` + foot;
     const sc = el.vw.querySelector('.pm-vs'), cn = el.vw.querySelector('.pm-vc b');

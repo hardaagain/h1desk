@@ -3,6 +3,7 @@
 /* LAYOUT: shared base for mobile and desktop (colors, reset, panel look).
    Bezel size and panel curve live in layout.mobile.css / layout.desktop.css (--bezel-size, --panel-radius). */
 :root {
+  --up: #5fd38d; --dn: #e24b4a;   /* gain / loss: one place, every page and modal sees them */
   --bezel: #000000;
   --panel: #111111;
   --panel-edge: #262626;
