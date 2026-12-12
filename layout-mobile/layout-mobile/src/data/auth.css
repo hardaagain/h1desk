@@ -13,8 +13,8 @@
 .au-title{margin:0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-.02em}
 .au-sub{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--muted)}
 .au-body{display:flex;flex-direction:column;gap:16px}
-.au-wait{display:none;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:14px}
-#auth.au-load .au-body,#auth.au-load .au-sub{display:none}#auth.au-load .au-wait{display:flex}
+/* loading = skeleton of the app (no spinner): the card is swapped for it */
+#auth.au-load .au-card{display:none}#auth.au-load .au-skel{display:flex}
 
 /* segmented control = the modal's (.jm-seg): pill, 4px padding, soft grey thumb that slides */
 .au-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:24px;background:#1a1a1a;border:1px solid rgb(255 255 255/.1)}
@@ -50,13 +50,26 @@
 .au-go{height:48px;border-radius:24px;background:#f2f2f2;color:#111;font-size:15px}
 .au-go:active{transform:scale(.97);background:#b0b0b0;border-color:#b0b0b0;transition-duration:.08s}
 .au-go:disabled{cursor:default}
-.au-go .au-spin{position:absolute;display:none;border-color:rgb(17 17 17/.25);border-top-color:#111}
-#auth.au-busy .au-go .au-lbl{visibility:hidden}#auth.au-busy .au-go .au-spin{display:block}
+/* busy = a soft light sweeps across the button */
+.au-go{overflow:hidden}.au-go::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgb(17 17 17/.16),transparent);transform:translateX(-100%);opacity:0}
+#auth.au-busy .au-go::after{opacity:1;animation:au-sh 1.2s ease-in-out infinite}#auth.au-busy .au-go .au-lbl{opacity:.55}
 .au-out{display:none;height:44px;border-radius:22px;border-color:rgb(255 255 255/.12);background:#1a1a1a;color:#f2f2f2;font-size:14px;font-weight:500}
 .au-out:active{transform:scale(.97);background:rgb(255 255 255/.18);border-color:rgb(255 255 255/.4);transition-duration:.08s}
 #auth.au-retry .au-seg,#auth.au-retry .au-fields{display:none}#auth.au-retry .au-out{display:grid}#auth.au-retry .au-msg{text-align:center}
-.au-spin{width:20px;height:20px;border-radius:50%;border:2px solid rgb(255 255 255/.18);border-top-color:#fff;animation:au-spin .8s linear infinite}
-@keyframes au-spin{to{transform:rotate(360deg)}}
+
+/* skeleton: the app's own shapes (tab pill, card = shell + inset panel + lines, dock). Radii are concentric: inner = outer - gap */
+.au-skel{display:none;width:min(420px,100%);margin:0 auto;flex-direction:column;align-items:stretch;gap:16px}
+.sk{position:relative;overflow:hidden;background:#1d1d1d}.sk-c .sk,.sk-c i{position:relative;overflow:hidden;display:block;background:#1d1d1d}
+.sk::after,.sk-c i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgb(255 255 255/.07),transparent);transform:translateX(-100%);animation:au-sh 1.5s ease-in-out infinite}
+.sk-seg{height:46px;width:min(260px,100%);align-self:center;border-radius:22px}
+.sk-c{display:flex;flex-direction:column;gap:12px;padding:6px 6px 16px;border-radius:22px;background:#101010;border:1px solid rgb(255 255 255/.09)}
+.sk-c .sk-m{aspect-ratio:16/10;border-radius:15px}
+.sk-c .sk-r{display:flex;justify-content:space-between;gap:12px;padding:0 10px}
+.sk-c .sk-t{height:16px;width:52%;border-radius:6px}.sk-c .sk-b{height:20px;width:44px;border-radius:8px}
+.sk-c .sk-p{height:8px;margin:0 10px;border-radius:4px}
+.sk-c .sk-l{height:12px;width:30%;border-radius:5px}.sk-c .sk-l.sk-s{width:22%}
+.sk-dock{height:64px;width:min(240px,70%);align-self:center;margin-top:auto;border-radius:27px}
+@keyframes au-sh{to{transform:translateX(100%)}}
 
 #auth:not([hidden]) .au-card>*{animation:au-up .6s cubic-bezier(.32,.72,0,1) both}
 #auth:not([hidden]) .au-card>:nth-child(n+2){animation-delay:70ms}
@@ -68,7 +81,7 @@
 @media (prefers-reduced-motion:reduce){
   #auth *{transition-duration:.01ms!important;animation-duration:.01ms!important}
   #auth:not([hidden]) .au-card>*{animation:au-fade .25s both}
-  .au-fields.shake{animation:none}.au-spin{animation-duration:1.4s!important}
+  .au-fields.shake{animation:none}.sk::after,.sk-c i::after,#auth.au-busy .au-go::after{animation:none!important}
   @keyframes au-fade{from{opacity:0}}
 }
 @media (prefers-contrast:more){.au-seg,.au-field input{border-color:#fff}.au-sub,.au-field label,.au-msg{color:#fff}}
