@@ -10,7 +10,8 @@
     el.sv.onclick = save;
     el.g.onclick = e => { const b = e.target.closest('.pm-rm'); if (b) { imgs.splice(+b.dataset.i, 1); drawImgs(); } };
     el.g.onchange = e => {
-      [...e.target.files].slice(0, MAX - imgs.length).forEach(f => { const r = new FileReader(); r.onload = () => { if (imgs.length < MAX) { imgs.push({ src: r.result }); drawImgs(); } }; r.readAsDataURL(f); });
+      [...e.target.files].slice(0, MAX - imgs.length).forEach(f => imgs.push({ src: URL.createObjectURL(f) }));   // blob: like Journal and Dreams, the store uploads only blob: images (a data: URL was never saved)
+      drawImgs();
     };
     addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('open')) close(); });
   }
