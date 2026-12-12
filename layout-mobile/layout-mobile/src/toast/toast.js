@@ -191,7 +191,7 @@ window.Toast = (function () {
     place(i);
     broken = false; emitT = performance.now(); leaveAge = 1e9; out = true; leaving = false;
     if (calm.matches) {
-      el.style.background = tint(); el.style.borderColor = 'rgb(255 255 255/.07)';
+      el.style.background = tint(); el.style.borderColor = 'rgb(242 243 245/.07)';
       H.set(1); el.style.transform = T(0, 1, 1, 0); el.style.opacity = 1;
       hideT = setTimeout(finish, HOLD);
       return;

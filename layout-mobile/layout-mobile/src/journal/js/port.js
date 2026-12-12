@@ -6,7 +6,7 @@
   });
   window.Journal = {
     exit,
-    symIcon: k => S[k] ? sym(k) : '<span class="sy" style="background:#3a3a3a">' + String(k).replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() + '</span>',
+    symIcon: k => S[k] ? sym(k) : '<span class="sy" style="background:#343940">' + String(k).replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() + '</span>',
     albums: () => A.map((x, id) => ({ id, name: x[0], icon: x[1], cur: x[3] || 'usd', bal: x[4] || 0 })),
     trades: (id = null) => real().filter(x => id === null || x.a === id).sort((x, y) => x.ts - y.ts).map(x => ({ sym: x.sym, dir: x.dir, d: x.d, rr: x.rr, pnl: x.pnl, cur: x.cur, why: x.why, dream: x.dream, res: x.res, reasons: x.reasons }))
   };

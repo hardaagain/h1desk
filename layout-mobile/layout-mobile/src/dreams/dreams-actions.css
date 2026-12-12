@@ -10,4 +10,4 @@ body.drsel .j-cn{display:block}
 .nb.dract .nb-tile{color:var(--nav-fg)}
 .nb.dract #drj-cx{color:var(--nav-muted)}
 .nb.dract .nb-tile.j-dg{color:#f09595}
-.nb.dract .nb-tile.j-dg.go{color:#fff}
+.nb.dract .nb-tile.j-dg.go{color:var(--c-white)}

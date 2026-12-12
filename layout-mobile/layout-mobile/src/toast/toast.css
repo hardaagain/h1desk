@@ -13,5 +13,5 @@ opacity:0;transform:translate(-50%,0)}
 .toast svg{width:max(13px,calc(16px*var(--k)));height:max(13px,calc(16px*var(--k)));flex:none}
 /* liquid: droplet + neck + toast body = ONE SVG shape inside the nav (below the indicator). One color (= icon tile), border only on the outer contour. */
 .liq{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
-.liq .lf{fill:rgb(34 34 36)}
-.liq .ls{fill:none;stroke:rgb(255 255 255/.07);stroke-width:1;stroke-linejoin:round}
+.liq .lf{fill:rgb(26 29 34)}
+.liq .ls{fill:none;stroke:rgb(242 243 245/.07);stroke-width:1;stroke-linejoin:round}
