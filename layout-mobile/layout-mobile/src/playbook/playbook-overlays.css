@@ -3,12 +3,17 @@
 .pm-fld[hidden],.pm-vw[hidden],.pm-f[hidden]{display:none}
 .pm.pv{--jf:0px}
 .pm-vw{display:flex;flex-direction:column;gap:var(--lg)}
-.pm-vs{display:flex;gap:var(--sm);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pm-vg{position:relative}
+/* picture tray: same bezel language as the cards (tray 20 = picture 14 + 6 gap) */
+.pm-vs{display:flex;gap:6px;padding:6px;scroll-padding:6px;border-radius:20px;background:#0a0a0a;box-shadow:inset 0 0 0 1px rgb(255 255 255/.06);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .pm-vs::-webkit-scrollbar{display:none}
-.pm-vi{flex:none;width:100%;aspect-ratio:4/5;border-radius:14px;overflow:hidden;scroll-snap-align:center;background:#eceff1}
+.pm-vi{flex:none;width:100%;aspect-ratio:4/5;border-radius:14px;overflow:hidden;scroll-snap-align:start;background:#eceff1;box-shadow:inset 0 10px 10px -8px rgb(0 0 0/.25)}
+.pm-vc{right:14px;bottom:14px}.pm-vc b{font-weight:600}
 .pm-vi img,.pm-vi svg.ch{display:block;width:100%;height:100%;object-fit:cover}
-.pm-vn{font-size:16px;font-weight:500}
-.pm-vt{margin-top:var(--sm);color:#c9c9c9;font-size:14px;line-height:1.5;white-space:pre-line}
+.pm-vb{display:grid;gap:8px}.pm-vh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.pm-vn{min-width:0;font-size:24px;font-weight:700;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}
+.pm-vw .pb-st{padding-top:0;margin-top:0}.pm-vw .pb-st b{font-size:26px}.pm-vw .pb-lb{margin:0}
+.pm-vt{color:#a6a6a6;font-size:14px;line-height:1.5;white-space:pre-line}
 @media (prefers-reduced-motion:reduce){.nav-host .nb,.j-pop{transition:none}.j-dg.go .j-fl{transition-duration:.01s}}
 @media (prefers-reduced-motion:reduce){.pb-th,.pb-ad,.pb-ct,.pm-root,.pm,.pm-back,.pm-bt,.pm-x,.pb-ts{transition:none}.pb-ct.in-l,.pb-ct.in-r,.pb-ct .pb-it{animation:none}}
 
