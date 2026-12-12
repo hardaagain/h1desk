@@ -51,7 +51,7 @@
     },
     logic: (m, i) => { const x = ST[m.id] || { w: 0, l: 0 }, n = x.w + x.l, r = n ? Math.round(100 * x.w / n) : 0;
       return `<div class="pb-it pb-lg bz" role="button" tabindex="0" data-id="${m.id}" style="--k:${i}" aria-label="Open logic ${esc(m.name)}"><div class="pb-lh"><span class="bz-chip">${ic('bulb')}${String(i + 1).padStart(2, '0')}</span>${n ? `<span class="pb-lr"><i>win rate</i><b>${r}%</b></span>` : ''}</div><div class="pb-nm">${esc(m.name)}</div>${m.desc ? `<div class="pb-bt">${esc(m.desc)}</div>` : ''}${m.imgs.length ? `<div class="bz-tray pb-tr">${m.imgs.map(y => `<span>${im(y)}</span>`).join('')}</div>` : ''}<div class="pb-lb"><div class="pb-bar2"><i style="width:${r}%"></i></div><div class="pb-lt"><span>${n ? x.w + ' win' : 'No trades yet'}</span>${n ? `<span>${x.l} ${x.l === 1 ? 'loss' : 'losses'}</span>` : ''}</div></div></div>`; },
-    notes: (m, i) => `<div class="pb-it pb-nt" role="button" tabindex="0" data-id="${m.id}" style="--k:${i}" aria-label="Open note ${esc(m.name)}"><span class="pb-bar"></span><div><div class="pb-nm">${esc(m.name)}</div>${m.desc ? `<div class="pb-bt">${esc(m.desc)}</div>` : ''}</div>${ic('bell')}</div>`
+    notes: (m, i) => `<div class="pb-it pb-nt bz" role="button" tabindex="0" data-id="${m.id}" style="--k:${i}" aria-label="Open note ${esc(m.name)}"><div class="pb-lh"><span class="bz-chip">${ic('note')}${String(i + 1).padStart(2, '0')}</span>${ic('bell')}</div><div class="pb-nm">${esc(m.name)}</div>${m.desc ? `<div class="pb-bt">${esc(m.desc)}</div>` : ''}</div>`
   };
   const ct = $('ct'), sg = $('sg');
   function render() {

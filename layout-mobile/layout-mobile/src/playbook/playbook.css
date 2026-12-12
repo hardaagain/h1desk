@@ -59,11 +59,11 @@
 .pb-lb{margin:14px 8px 6px 6px}
 .pb-bar2{height:6px;border-radius:3px;background:rgb(255 255 255/.1);overflow:hidden}.pb-bar2 i{display:block;height:100%;border-radius:3px;background:var(--up)}
 .pb-lt{display:flex;justify-content:space-between;margin-top:8px;color:#8c8c8c;font-size:12px;font-variant-numeric:tabular-nums}
-.pb-nt{display:flex;gap:var(--md);padding:14px;border-radius:16px;background:rgb(255 255 255/.04)}
-.pb-bar{flex:none;width:3px;border-radius:2px;background:rgb(255 255 255/.5)}
-.pb-nt>div{flex:1;min-width:0}
-.pb-nt .pb-bt{margin-top:var(--xs)}
-.pb-nt>svg.ic{margin-top:2px;font-size:14px;color:#8c8c8c}
+/* note card: the same bezel language, smaller and quieter (no pictures, no stats) */
+.pb-nt{--r:24px;padding:10px;display:flex;flex-direction:column;touch-action:manipulation}
+.pb-nt .pb-lh>svg.ic{font-size:15px;color:#8c8c8c}
+.pb-nt .pb-nm{margin:12px 8px 0 6px;font-size:18px;font-weight:700;line-height:1.15;letter-spacing:-.02em}
+.pb-nt .pb-bt{margin:6px 8px 6px 6px;color:#a6a6a6;font-size:13px;line-height:1.5}
 .pb-em{grid-column:1/-1;border:1px dashed #333;border-radius:14px;padding:var(--xl) var(--lg);text-align:center;color:#8c8c8c;font-size:14px}
 .pb-em svg.ic{font-size:24px;margin:0 auto var(--sm)}
 body.pmodal .panel{overflow:hidden}
