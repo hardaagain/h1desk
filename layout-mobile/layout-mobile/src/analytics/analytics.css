@@ -2,8 +2,8 @@
 /* analytics/analytics.css (Analytics page, beta version). Same look as the other pages, own classes (an-), nothing shared. */
 .an-tb{display:flex;justify-content:center}
 .an-seg{display:flex;align-items:center;gap:var(--xs);padding:4px;border-radius:22px;background:#1a1a1a;border:1px solid rgb(255 255 255/.1)}
-.an-tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);overflow:hidden;border-radius:18px}
-.an-th{position:absolute;top:0;bottom:0;left:0;width:33.3334%;box-sizing:border-box;border-radius:18px;background:rgb(255 255 255/.14);transform:translateX(calc(var(--i,0) * 100%));transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.an-tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);overflow:hidden;border-radius:17px}
+.an-th{position:absolute;top:0;bottom:0;left:0;width:33.3334%;box-sizing:border-box;border-radius:17px;background:rgb(255 255 255/.14);transform:translateX(calc(var(--i,0) * 100%));transition:transform .4s cubic-bezier(.22,1,.36,1)}
 .an-tbn{box-sizing:border-box;position:relative;z-index:1;height:36px;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:6px;color:#8c8c8c;font-size:13px;font-weight:500;line-height:1;transition:color .25s;border-radius:18px}
 .an-tbn:focus-visible{box-shadow:inset 0 0 0 2px rgb(255 255 255/.5)}
 .an-tbn[aria-selected="true"]{color:#fff}
