@@ -11,6 +11,7 @@
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const IC = {
+    note: '<path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5z"/><path d="M15 3v6h6"/>',
     bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
     book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
     long: '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
@@ -57,8 +58,8 @@
     const notes = SRC.notes || [];
     const tr = (SRC.trades || []).slice().sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0).slice(0, 5);
     const N = notes.length
-      ? notes.map(n => `<div class="ov-it ov-nt" style="--k:${k++}"><span class="ov-bar"></span><div><div class="ov-nm">${esc(n.name)}</div>${n.desc ? `<div class="ov-bt">${esc(n.desc)}</div>` : ''}</div>${ic('bell')}</div>`).join('')
-      : `<div class="ov-it ov-lg ov-em" style="--k:${k++}">No reminders yet</div>`;
+      ? notes.map((n, i) => `<div class="ov-it ov-nt bz" style="--k:${k++}"><div class="ov-lh"><span class="bz-chip">${ic('note')}${String(i + 1).padStart(2, '0')}</span>${ic('bell')}</div><div class="ov-nm">${esc(n.name)}</div>${n.desc ? `<div class="ov-bt">${esc(n.desc)}</div>` : ''}</div>`).join('')
+      : `<div class="ov-it ov-em bz" style="--k:${k++}">No reminders yet</div>`;
     const cu = [...new Set(tr.map(t => t.cur || 'usd'))], net = tr.reduce((a, t) => a + t.pnl, 0), many = tr.length > 1;
     const card = t => {
       const c = t.pnl < 0 ? 'l' : t.pnl > 0 ? 'w' : '', sh = t.dir === 'short';
@@ -67,7 +68,7 @@
     const T = tr.length
       ? `<div class="ov-it ov-sk${many ? ' multi' : ''}" style="--k:${k++}"${many ? ' role="button" tabindex="0" aria-expanded="false" aria-label="Latest trades. Swipe up or down for the next one, double-tap to see all"' : ''}>${tr.map(card).join('')}</div>`
         + (many ? `<div class="ov-it ov-dots" style="--k:${k++}" aria-hidden="true">${tr.map(() => '<i></i>').join('')}</div>` : '')
-      : `<div class="ov-it ov-lg ov-em" style="--k:${k++}">No trades yet</div>`;
+      : `<div class="ov-it ov-em bz" style="--k:${k++}">No trades yet</div>`;
     bd.innerHTML = `<div class="ov-ct"><div class="ov-it ov-ey" style="--k:0">${ic('bell')}Reminders${notes.length ? `<em>${notes.length}</em>` : ''}</div>${N}</div>
       <div class="ov-ct"><div class="ov-it ov-ey">${ic('book')}Latest trades${tr.length && cu.length === 1 ? `<em class="${net < 0 ? 'neg' : net > 0 ? 'pos' : ''}">${fm(net, cu[0])}</em>` : ''}</div>${T}</div>`;
   }
