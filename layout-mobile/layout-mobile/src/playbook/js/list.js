@@ -43,7 +43,7 @@
   const CARD = {
     model: (m, i) => {
       const n = m.imgs.length;
-      return `<div class="pb-it pb-mr" role="button" tabindex="0" data-id="${m.id}" style="--k:${i}" aria-label="Open model ${esc(m.name)}"><div class="pb-im${n ? '' : ' no'}">${n ? im(m.imgs[0]) : ic('layers')}</div><div class="pb-mb"><div class="pb-nm">${esc(m.name)}</div>${m.desc ? `<div class="pb-ds">${esc(m.desc)}</div>` : ''}<div class="pb-mm">${ic('layers')}${n ? n + (n === 1 ? ' image' : ' images') : 'No images'}${ic('chev')}</div></div></div>`;
+      return `<div class="pb-it pb-mr" role="button" tabindex="0" data-id="${m.id}" style="--k:${i}" aria-label="Open model ${esc(m.name)}"><div class="pb-im${n ? '' : ' no'}">${n ? im(m.imgs[0]) + `<span class="pb-ch">${ic('layers')}${n}</span>` : ic('layers')}</div><div class="pb-mb"><div class="pb-nm">${esc(m.name)}</div>${m.desc ? `<div class="pb-ds">${esc(m.desc)}</div>` : ''}</div></div>`;
     },
     logic: (m, i) => `<div class="pb-it pb-lg" role="button" tabindex="0" data-id="${m.id}" style="--k:${i}" aria-label="Open logic ${esc(m.name)}"><div class="pb-ey">${ic('bulb')}Tip ${String(i + 1).padStart(2, '0')}</div><div class="pb-nm">${esc(m.name)}</div>${m.desc ? `<div class="pb-bt">${esc(m.desc)}</div>` : ''}${m.imgs.length ? `<div class="pb-tm">${m.imgs.map(x => `<span>${im(x)}</span>`).join('')}</div>` : ''}</div>`,
     notes: (m, i) => `<div class="pb-it pb-nt" role="button" tabindex="0" data-id="${m.id}" style="--k:${i}" aria-label="Open note ${esc(m.name)}"><span class="pb-bar"></span><div><div class="pb-nm">${esc(m.name)}</div>${m.desc ? `<div class="pb-bt">${esc(m.desc)}</div>` : ''}</div>${ic('bell')}</div>`
