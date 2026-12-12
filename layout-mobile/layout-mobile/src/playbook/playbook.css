@@ -34,7 +34,7 @@
 .pb-im.no{display:grid;place-items:center;background:#1a1a1a;color:#5c5c5c;font-size:28px}
 .pb-im img,.pb-im svg.ch{display:block;width:100%;height:100%;object-fit:cover}
 .pb-bt{margin-top:var(--sm);color:#c9c9c9;font-size:13px;line-height:1.5;white-space:pre-line}
-.pb-tm img,.pb-tm svg.ch{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pb-tr img,.pb-tr svg.ch{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* model card: bezel shell (concentric: inner = 28 - (10 padding + 1 border) = 17), bright image panel with a count chip, big name */
 .pb-mr{display:flex;gap:16px;padding:10px;border-radius:28px;background:#111;border:1px solid rgb(255 255 255/.08);box-shadow:inset 0 0 0 4px #0d0d0d,inset 0 0 0 5px rgb(255 255 255/.05)}
 .pb-mr .pb-im{flex:none;width:116px;align-self:stretch;aspect-ratio:auto;min-height:145px;border-radius:17px;box-shadow:none}
@@ -49,14 +49,22 @@
 .pb-st>div{display:flex;flex-direction:column;gap:3px;min-width:0}
 .pb-st i{font-style:normal;color:#8c8c8c;font-size:10.5px;line-height:1}
 .pb-st b{font-size:22px;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.pb-lg{overflow:hidden;touch-action:manipulation;padding:16px;border-radius:18px;background:linear-gradient(180deg,rgb(255 255 255/.06),rgb(255 255 255/.025)) #1a1a1a;border:1px solid rgb(255 255 255/.09);box-shadow:inset 0 1px 0 rgb(255 255 255/.06)}
-.pb-ey{display:flex;align-items:center;gap:6px;color:#8c8c8c;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
-.pb-ey svg.ic{font-size:13px}
-.pb-lg .pb-nm{margin-top:var(--sm);font-size:17px;font-weight:600;letter-spacing:-.01em}
-.pb-lg .pb-bt{margin-top:6px;color:#cfcfcf;font-size:14px;line-height:1.55}
-.pb-tm{display:flex;gap:var(--sm);margin:var(--lg) -16px -16px;padding:0 16px 16px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
-.pb-tm::-webkit-scrollbar{display:none}
-.pb-tm span{position:relative;flex:none;width:96px;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:#eceff1;scroll-snap-align:start;box-shadow:0 0 0 1px rgb(255 255 255/.1)}
+/* logic card: same bezel + chip language as the model card, stacked instead of side by side: header, rule, filmstrip tray, win bar */
+.pb-lg{display:flex;flex-direction:column;overflow:hidden;touch-action:manipulation;padding:10px;border-radius:28px;background:#111;border:1px solid rgb(255 255 255/.08);box-shadow:inset 0 0 0 4px #0d0d0d,inset 0 0 0 5px rgb(255 255 255/.05)}
+.pb-lh{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 0 6px}
+.pb-lc{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px 0 9px;border-radius:14px;background:linear-gradient(180deg,#c4c4c4,#8e8e8e);border:1px solid rgb(0 0 0/.12);box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 2px 6px rgb(0 0 0/.25);color:#2a2a2a;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.pb-lc svg.ic{font-size:14px}
+.pb-lr{display:flex;align-items:baseline;gap:6px}.pb-lr i{font-style:normal;color:#8c8c8c;font-size:10.5px}
+.pb-lr b{font-size:20px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pb-lg .pb-nm{margin:14px 8px 0 6px;font-size:22px;font-weight:700;line-height:1.1;letter-spacing:-.02em}
+.pb-lg .pb-bt{margin:8px 8px 0 6px;color:#a6a6a6;font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pb-tr{display:flex;gap:6px;margin-top:14px;padding:6px;border-radius:17px;background:#0a0a0a;box-shadow:inset 0 0 0 1px rgb(255 255 255/.06);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+.pb-tr::-webkit-scrollbar{display:none}
+.pb-tr span{position:relative;flex:none;width:92px;aspect-ratio:4/5;border-radius:11px;overflow:hidden;background:#eceff1;scroll-snap-align:start;box-shadow:inset 0 8px 8px -6px rgb(0 0 0/.25)}
+.pb-tr span:only-child{width:100%;aspect-ratio:16/9}.pb-tr span:only-child img{object-fit:contain}   /* one picture fills the tray */
+.pb-lb{margin:14px 8px 6px 6px}
+.pb-bar2{height:6px;border-radius:3px;background:rgb(255 255 255/.1);overflow:hidden}.pb-bar2 i{display:block;height:100%;border-radius:3px;background:var(--up,#5fd08a)}
+.pb-lt{display:flex;justify-content:space-between;margin-top:8px;color:#8c8c8c;font-size:12px;font-variant-numeric:tabular-nums}
 .pb-nt{display:flex;gap:var(--md);padding:14px;border-radius:16px;background:rgb(255 255 255/.04)}
 .pb-bar{flex:none;width:3px;border-radius:2px;background:rgb(255 255 255/.5)}
 .pb-nt>div{flex:1;min-width:0}
