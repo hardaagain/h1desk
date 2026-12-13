@@ -16,7 +16,7 @@ Edit `src/`, never `dist/`. Read only the files your task needs (tables below).
 |---|---|
 | nav tiles (labels, icons, order) | `src/nav-bar/nav-items.js` (order = page index = `data-page`) |
 | nav bar look / behaviour | `src/nav-bar/nav-bar.css`, `nav-bar.js`, `src/motion/indfx.js` |
-| nav glass (WebGL: tint, rim, shadow, pill, drag lens) | `src/nav-bar/nav-glass.js` (shader + numbers), `nav-glass.css` |
+| glass (WebGL): nav, settings, action bars, action toasts: tint, rim, shadow, pill, drag lens | `src/nav-bar/nav-glass.js` (shader + numbers), `nav-glass.css` |
 | springs, press feedback | `src/motion/spr.js`, `press.js` |
 | toast that comes out of the nav | `src/toast/toast.js`, `toast.css` |
 | Settings container (sheet) / its content | `src/sheet/*` / `src/settings/*` |
@@ -121,7 +121,7 @@ Keep the naming of the original repo: `NAME.css` (shared), `NAME.mobile.css`, `N
 | `src/layout/layout.mobile.css` | mobile shell: sizes, safe areas |
 | `src/nav-bar/nav-bar.css` | bottom nav bar + settings button (shared) |
 | `src/nav-bar/nav-bar.mobile.css` | nav bar: mobile placement |
-| `src/nav-bar/nav-glass.css` | glass look of `#nav`/`#settings`, only under `html.ng-on` (no WebGL = old look stays) |
+| `src/nav-bar/nav-glass.css` | glass look of those surfaces, only under `html.ng-on` (no WebGL = old look stays) |
 | `src/toast/toast.css` | liquid toast that comes out of the nav tile (shared) |
 | `src/toast/toast.mobile.css` | toast: mobile placement |
 | `src/sheet/sheet.mobile.css` | bottom sheet (Settings container): mobile |
@@ -184,6 +184,6 @@ Keep the naming of the original repo: `NAME.css` (shared), `NAME.mobile.css`, `N
 | `src/app/wiring.js` | WIRING: connects pages (Overview <- Playbook notes + Journal trades; Analytics <- Journal) |
 | `src/app/pages.js` | Pages.show(i): router + page transition (ghost of old page leaves, new page enters; WAAPI transform/opacity) |
 | `src/app/nav-init.js` | NavInit('m'): mounts the nav, calls Pages.show on change |
-| `src/nav-bar/nav-glass.js` | WebGL glass over `#nav` + `#settings` (self-mounting, after nav-init.js). Geometry read from DOM rects; CSS `.ng-frost` blurs the page behind (shader cannot sample DOM). Loop runs only while something moves. MIT notice in header: keep it |
+| `src/nav-bar/nav-glass.js` | WebGL glass engine over `#nav`, `#settings`, `.nb.jact/.pjact/.dract`, `#j-ts #pb-ts #dr-ts` (self-mounting, after nav-init.js; one canvas, one shader, one entry per surface). Geometry read from DOM rects; CSS `.ng-frost` blurs the page behind (shader cannot sample DOM). Loop runs only while something moves. MIT notice in header: keep it |
 | `src/data/store.js` | Supabase store. Data.load(user) fills the pages, then every change is written behind the scenes: snapshot of the pages vs what was last written, only the difference goes out. Images go to Storage. |
 | `src/data/auth.js` | login gate (Supabase Auth, email + password): validation, friendly errors, show/hide password, session restore, "Sign out" row in Settings. Does nothing when Data.on is false. |

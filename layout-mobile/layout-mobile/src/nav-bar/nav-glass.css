@@ -1,10 +1,14 @@
-/* src/nav-bar/nav-glass.css — glass look for #nav and #settings (WebGL, see nav-glass.js). Only active when html.ng-on, so it falls back to nav-bar.css without WebGL. */
-/* DOM keeps layout, hit areas and icons. The bar, indicator and tile fills are drawn by the shader, so their own paint is switched off here. */
-html.ng-on #nav .nb,html.ng-on #settings .nb{background:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
-html.ng-on #nav .nb-ind,html.ng-on #settings .nb-ind{background:none;border-color:transparent;box-shadow:none}
-html.ng-on #nav .nb-ind::before,html.ng-on #nav .nb-ind::after,html.ng-on #settings .nb-ind::before,html.ng-on #settings .nb-ind::after{display:none}
-html.ng-on #nav .nb-tile,html.ng-on #settings .nb-tile{border-color:transparent;background:radial-gradient(circle calc(var(--s)*1.4) at var(--x,50%) var(--y,50%),rgb(242 243 245/var(--h)),transparent)}
-/* layers behind the bars: frost (CSS blur of the page; CSS cannot refract) then the WebGL canvas (shadow, tint, rim, indicator, lens) */
+/* src/nav-bar/nav-glass.css — glass look for #nav, #settings, the action bars and the action toasts (WebGL, see nav-glass.js). Only active under html.ng-on, so without WebGL the old CSS stays in charge. */
+/* DOM keeps layout, hit areas, icons and text. Bar, indicator, tile and toast fills are drawn by the shader, so their own paint is switched off here. */
+html.ng-on :is(#nav .nb,#settings .nb,.nb.jact,.nb.pjact,.nb.dract){background:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+html.ng-on :is(#nav .nb,#settings .nb) .nb-ind{background:none;border-color:transparent;box-shadow:none}
+html.ng-on :is(#nav .nb,#settings .nb) .nb-ind::before,html.ng-on :is(#nav .nb,#settings .nb) .nb-ind::after{display:none}
+html.ng-on :is(#nav .nb,#settings .nb,.nb.jact,.nb.pjact,.nb.dract) .nb-tile{border-color:transparent;background:radial-gradient(circle calc(var(--s)*1.4) at var(--x,50%) var(--y,50%),rgb(242 243 245/var(--h)),transparent)}
+html.ng-on :is(.jt,.pb-ts){background:none;border-color:transparent;box-shadow:none}
+/* layers behind: frost (CSS blur of the page; CSS cannot refract) then the WebGL canvas (shadow, veil, rim, pill, lens) */
 .nav-host>.ng-frost{position:absolute;display:none;pointer-events:none;-webkit-backdrop-filter:blur(3px) brightness(.88) saturate(1.05);backdrop-filter:blur(3px) brightness(.88) saturate(1.05)}
+.nav-host>.ng-frost.t{-webkit-backdrop-filter:blur(4px) brightness(.8) saturate(1.05);backdrop-filter:blur(4px) brightness(.8) saturate(1.05)}
 .nav-host>#ng-gl{position:absolute;display:none;pointer-events:none}
 html.ng-on .nav-host>#ng-gl{display:block}
+/* analytics hold dims + blurs #nav/#settings: do the same to the glass layers */
+body.ahold #ng-gl,body.ahold .ng-frost{filter:blur(6px);transition:filter .3s}
