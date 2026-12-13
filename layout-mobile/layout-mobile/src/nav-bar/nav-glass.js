@@ -5,7 +5,7 @@
    Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    How it works: the page is DOM, so the shader cannot sample it. CSS (.ng-frost) blurs what is behind the bar; the shader draws everything on top with alpha (shadow, dark tint, glow rim, pill, lens). Geometry comes from the DOM
-   (rects of each surface, .nb-ind, .nb-tile), so NavBar, IndFx, Press and Toast keep working unchanged. One draw per visible surface (scissored to its box), the loop runs only while something moves. Without WebGL nothing here runs and nav-bar.css stays in charge. */
+   (rects of each surface, .nb-ind, .nb-tile), so NavBar, IndFx, Press and Toast keep working unchanged. One draw per visible surface (scissored to its box), the loop runs only while something moves. Without WebGL nothing here runs and nav-bar.css stays in charge. When glass-real.js is active (html.gr-on) this file waits for its 'glass-fallback' event. */
 (function () {
   const host = document.querySelector('.nav-host'), navW = document.getElementById('nav'), setW = document.getElementById('settings');
   const nb = navW && navW.querySelector('.nb'), sb = setW && setW.querySelector('.nb');
@@ -151,6 +151,7 @@ void main(){
   const on = () => { live = true; root.classList.add('ng-on'); layout(); kick() };
   const off = () => { live = false; cancelAnimationFrame(raf); raf = 0; root.classList.remove('ng-on'); fr.forEach(f => f.style.display = 'none') };
 
+  function start() {
   if (!setup()) return;
   host.prepend(...fr, c);
   c.addEventListener('webglcontextlost', e => { e.preventDefault(); off() });
@@ -162,4 +163,7 @@ void main(){
   const re = () => { if (live) { layout(); kick() } };
   new ResizeObserver(re).observe(navW); new ResizeObserver(re).observe(setW); addEventListener('resize', re); addEventListener('orientationchange', re);
   on();
+  }
+  if (root.classList.contains('gr-on')) addEventListener('glass-fallback', start, { once: true });   // real glass (glass-real.js) owns the nav; if it gives up, start here
+  else start();
 })();

@@ -33,7 +33,7 @@ async def main():
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and not quiet[0] else None)
         db = lambda: pg.evaluate('__mockDb()')
-        await pg.goto(url); await pg.wait_for_timeout(500)
+        await pg.goto(url + '?gl=0'); await pg.wait_for_timeout(500)   # no real-glass mode: app logic test, fixed waits
         assert await pg.locator('#auth').is_visible() and await pg.evaluate("document.querySelector('.panel').inert"), 'login gate'
         # form checks: friendly inline errors, focus goes to the field, password toggle
         await pg.click('#au-go'); assert await pg.locator('#au-err').inner_text() == 'Enter your email.' and await pg.get_attribute('#au-e', 'aria-invalid') == 'true'
