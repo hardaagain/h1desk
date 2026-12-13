@@ -100,6 +100,8 @@ To cut a page into real modules later you must first pass shared state explicitl
 
 ## Do not revert (measured decisions)
 - Backdrops `.sh-back` `.jm-back` `.jv-back` `.pm-back` blur what is behind them (`backdrop-filter`) **on purpose** (owner's decision). Keep the blur, even though it costs frames (the sheet measured 13 late frames per 105 with blur, 1.7 without). The moving `.sheet` itself has no `backdrop-filter` (alpha .95): keep it that way.
+- Glass: the dialogs' backdrop blur stays (see above). Under `html.gt-on` the dialogs only get a lower alpha (`--gt-a`, .8) so the already-blurred backdrop shows through; the moving `.sheet`/`.jm`/`.pm` still have no `backdrop-filter`. Real mode keeps modals, sheet and the page-transition ghost OUTSIDE the canvas (appended to body); do not move them in without re-testing taps, focus and the file input.
+- Tests that use fixed waits load `?gl=0&gt=0` (software GL is a few fps). Real glass is covered by `tests/glass.py` (needs Chromium >= 157, skips otherwise).
 - Toast liquid: geometry is cached in `place()`, the toast rect is computed from its transform. No `getBoundingClientRect` inside the per-frame render (it forced layout every frame).
 - Page transition: `Pages.show` makes a ghost clone of the old page (`.pg-ghost`). The ghost keeps the same ids on purpose (CSS is scoped by `#pg-NAME`); the router only touches `.panel > .pg`. Interrupts continue from the live value. Reduced motion = cross-fade.
 - Playbook's action bar is a copy of the Journal's: ids `pbj-*`, body state classes `pjact` `pjhold` `pjsel`. Never share ids or state classes between the two.
@@ -121,6 +123,8 @@ Keep the naming of the original repo: `NAME.css` (shared), `NAME.mobile.css`, `N
 | `src/layout/layout.mobile.css` | mobile shell: sizes, safe areas |
 | `src/nav-bar/nav-bar.css` | bottom nav bar + settings button (shared) |
 | `src/nav-bar/nav-bar.mobile.css` | nav bar: mobile placement |
+| `src/glass/glass-real.css` | real-glass mode (`html.gr-on`): panel placement inside the canvas, `?glhud` box |
+| `src/glass/glass-top.css` | glass for the Settings sheet and the add/edit modals (`html.gt-on`): dialog alpha `--gt-a` (.8), canvas `#gt` above them |
 | `src/nav-bar/nav-glass.css` | glass look of those surfaces, only under `html.ng-on` (no WebGL = old look stays) |
 | `src/toast/toast.css` | liquid toast that comes out of the nav tile (shared) |
 | `src/toast/toast.mobile.css` | toast: mobile placement |
@@ -184,6 +188,8 @@ Keep the naming of the original repo: `NAME.css` (shared), `NAME.mobile.css`, `N
 | `src/app/wiring.js` | WIRING: connects pages (Overview <- Playbook notes + Journal trades; Analytics <- Journal) |
 | `src/app/pages.js` | Pages.show(i): router + page transition (ghost of old page leaves, new page enters; WAAPI transform/opacity) |
 | `src/app/nav-init.js` | NavInit('m'): mounts the nav, calls Pages.show on change |
+| `src/glass/glass-real.js` | REAL glass, Chrome 157+ (HTML-in-Canvas): `.panel` lives in `<canvas id=gr content=drawable>`, drawn into a WebGL texture; the shader refracts it under nav, action bars, toasts. Undoes itself on any failure (`glass-fallback` event, nav-glass.js takes over). `?gl=0` off, `?glhud` frame HUD. `window.GlassReal.undo()` |
+| `src/glass/glass-top.js` | glass edge (rim + bevel light) on `.sheet .jm .pm`, in a canvas ABOVE them (the backdrops blur whatever is under them). Needs no real mode. `?gt=0` off |
 | `src/nav-bar/nav-glass.js` | WebGL glass engine over `#nav`, `#settings`, `.nb.jact/.pjact/.dract`, `#j-ts #pb-ts #dr-ts` (self-mounting, after nav-init.js; one canvas, one shader, one entry per surface). Geometry read from DOM rects; CSS `.ng-frost` blurs the page behind (shader cannot sample DOM). Loop runs only while something moves. MIT notice in header: keep it |
 | `src/data/store.js` | Supabase store. Data.load(user) fills the pages, then every change is written behind the scenes: snapshot of the pages vs what was last written, only the difference goes out. Images go to Storage. |
 | `src/data/auth.js` | login gate (Supabase Auth, email + password): validation, friendly errors, show/hide password, session restore, "Sign out" row in Settings. Does nothing when Data.on is false. |

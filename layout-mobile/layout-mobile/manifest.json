@@ -9,6 +9,7 @@
   "src/nav-bar/nav-bar.mobile.css",
   "src/nav-bar/nav-glass.css",
   "src/glass/glass-real.css",
+  "src/glass/glass-top.css",
   "src/toast/toast.css",
   "src/toast/toast.mobile.css",
   "src/sheet/sheet.mobile.css",
@@ -80,6 +81,7 @@
   "src/app/nav-init.js",
   "src/glass/glass-real.js",
   "src/nav-bar/nav-glass.js",
+  "src/glass/glass-top.js",
   "src/data/store.js",
   "src/data/auth.js"
  ]

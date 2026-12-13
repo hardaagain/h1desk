@@ -17,6 +17,7 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(SLOW)
         st = await pg.evaluate("({gr: document.documentElement.classList.contains('gr-on'), parent: document.querySelector('.panel').parentElement.id, r: document.querySelector('.panel').getBoundingClientRect().toJSON()})")
         assert st['gr'] and st['parent'] == 'gr', st
+        assert await pg.evaluate("document.documentElement.classList.contains('gt-on') && !!document.getElementById('gt')"), 'dialog glass canvas'
         assert (st['r']['x'], st['r']['y'], st['r']['width'], st['r']['height']) == (6, 6, 378, 832), st['r']   # DOM geometry == where the shader draws it
         tiles = pg.locator('#nav .nb-tile')
         await tiles.nth(1).click(); await pg.wait_for_timeout(SLOW)                      # tap on a nav tile (DOM above the canvas)
