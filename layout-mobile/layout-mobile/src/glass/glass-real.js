@@ -132,7 +132,8 @@ void main(){
   let dpr = 1, q = 1, tw = 0, th = 0, px0 = 0, py0 = 0, raf = 0, idle = 0, last = 0, g = 0, sig = '', fails = 0, ready = false, live = true;
   const SB = new Float32Array(NS * 4), SP = new Float32Array(NS * 4), TL = new Float32Array(TT * 4), TP = new Float32Array(TT * 4), TV = new Float32Array(TT);
   const t0 = performance.now(), hud = /[?&]glhud\b/.test(location.search) ? Object.assign(document.createElement('div'), { id: 'gr-hud' }) : null;
-  let nP = 0, msP = 0, tH = performance.now();
+  let nP = 0, msP = 0;
+  hud && setInterval(() => { hud.textContent = 'glass-real\n' + nP + ' paints/s' + (nP ? '\n' + (msP / nP).toFixed(1) + ' ms js/paint' : '\nidle') + '\ndpr ' + dpr; nP = msP = 0 }, 1000);   // timer, so it reads 0 when nothing is repainting
 
   const pos = () => { const k = cs(panel); px0 = parseFloat(k.left) || 0; py0 = parseFloat(k.top) || 0 };   // where the panel is laid out inside the canvas (offsetLeft is 0 for canvas children)
   function layout() {                                                  // on resize only
@@ -168,7 +169,7 @@ void main(){
     document.body.prepend(panel); panel.removeAttribute('drawable'); c.remove(); hud && hud.remove();
     root.classList.remove('gr-on', 'ng-on'); window.GlassReal = null; dispatchEvent(new Event('glass-fallback'));
   }
-  const spin = () => document.getAnimations().some(a => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations !== Infinity);
+  const spin = () => document.getAnimations().some(a => a.playState === 'running' && a.effect && (a.effect.getComputedTiming().iterations !== Infinity || panel.contains(a.effect.target)));   // endless ones count only inside the panel (skeleton shimmer): they are part of the texture
 
   c.onpaint = () => {
     if (!live || document.hidden) return;
@@ -186,7 +187,7 @@ void main(){
     } catch (e) {
       if (++fails > 30 || (!ready && t - t0 > 3000)) { console.warn('glass-real off:', e); undo(); return }
     }
-    if (hud) { nP++; msP += performance.now() - t; if (t - tH > 1000) { hud.textContent = 'glass-real\n' + nP + ' paints/s\n' + (msP / nP).toFixed(1) + ' ms js/paint\ndpr ' + dpr; nP = msP = 0; tH = t } }
+    if (hud) { nP++; msP += performance.now() - t }
     if (idle < 8 || spin()) sched();
   };
   // raf is cleared BEFORE requestPaint: if no paint event comes back (hidden tab, skipped frame) the next kick() can still restart the loop
