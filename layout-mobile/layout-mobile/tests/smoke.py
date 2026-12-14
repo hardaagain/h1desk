@@ -11,7 +11,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 390, 'height': 844})
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
-        await pg.goto('file://' + str(R / 'dist-test' / 'index.html') + '?gl=0&gt=0');   # ?gl=0 = no real-glass mode: this test is about app logic, fixed waits assume fast frames (tests/glass.py covers real glass)
+        await pg.goto('file://' + str(R / 'dist-test' / 'index.html') + '?glass=0');   # ?glass=0 = no glass engines: this test is about app logic, fixed waits assume fast frames (tests/glass.py covers real glass)
         await pg.wait_for_timeout(800)
         tiles = pg.locator('#nav .nb-tile')
         for i in (1, 2, 3, 0):                                   # every page opens, old page's ghost is cleaned up

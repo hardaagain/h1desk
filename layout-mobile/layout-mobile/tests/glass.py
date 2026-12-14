@@ -22,6 +22,8 @@ async def main():
         tiles = pg.locator('#nav .nb-tile')
         await tiles.nth(1).click(); await pg.wait_for_timeout(SLOW)                      # tap on a nav tile (DOM above the canvas)
         assert await pg.locator('.panel > .pg:not([hidden])').get_attribute('data-page') == '1', 'nav tap'
+        ft = await pg.evaluate("({on: ToastLiquid.on, txt: document.querySelector('.toast').textContent, plain: document.querySelector('.toast').classList.contains('plain')})")   # liquid toast: glass body is drawn by the engine, label is DOM
+        assert ft['txt'] == 'Journal' and not ft['plain'], ft
         await pg.mouse.move(200, 400); await pg.mouse.wheel(0, 300); await pg.wait_for_timeout(SLOW)   # wheel scroll inside the canvas-hosted panel
         assert await pg.evaluate("document.querySelector('.panel').scrollTop") > 100, 'scroll'
         card = pg.locator('#pg-journal button, #pg-journal [data-id]').first                 # a tap on content inside the canvas reaches its handler
@@ -31,8 +33,16 @@ async def main():
         await pg.evaluate('GlassReal.undo()'); await pg.wait_for_timeout(2000)            # fallback: panel back in <body>, overlay glass takes over
         st = await pg.evaluate("({gr: document.documentElement.classList.contains('gr-on'), parent: document.querySelector('.panel').parentElement.tagName, ov: !!document.getElementById('ng-gl'), r: document.querySelector('.panel').getBoundingClientRect().toJSON()})")
         assert not st['gr'] and st['parent'] == 'BODY' and st['ov'] and (st['r']['x'], st['r']['y']) == (6, 6), st
+        await pg.close()
         pg2 = await ctx.new_page(); await pg2.goto(URL + '?gl=0'); await pg2.wait_for_timeout(1500)   # opt-out
         assert await pg2.evaluate("document.querySelector('.panel').parentElement.tagName") == 'BODY'
+        await pg2.close()                                                                                # software GL in other pages would slow this one down
+        pg3 = await ctx.new_page(); await pg3.goto(URL + '?glass=0'); await pg3.wait_for_timeout(1000)
+        assert not await pg3.evaluate("document.documentElement.classList.contains('ng-on') || !!document.getElementById('ng-gl') || !!document.getElementById('gt')"), '?glass=0 must switch every glass engine off'
+        await pg3.locator('#nav .nb-tile').nth(2).click()                                               # no glass engine: the toast is a plain DOM capsule with the same motion
+        await pg3.wait_for_function("+getComputedStyle(document.querySelector('.toast')).opacity > .5", timeout=10000)
+        pl = await pg3.evaluate("({plain: document.querySelector('.toast').classList.contains('plain'), on: ToastLiquid.on, op: +getComputedStyle(document.querySelector('.toast')).opacity, txt: document.querySelector('.toast').textContent})")
+        assert pl['plain'] and not pl['on'] and pl['op'] > .5 and pl['txt'] == 'Playbook', pl
         assert not errs, errs
         await b.close()
 asyncio.run(main()); print('OK')

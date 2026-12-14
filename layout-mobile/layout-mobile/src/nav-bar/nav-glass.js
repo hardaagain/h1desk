@@ -7,6 +7,7 @@
    How it works: the page is DOM, so the shader cannot sample it. CSS (.ng-frost) blurs what is behind the bar; the shader draws everything on top with alpha (shadow, dark tint, glow rim, pill, lens). Geometry comes from the DOM
    (rects of each surface, .nb-ind, .nb-tile), so NavBar, IndFx, Press and Toast keep working unchanged. One draw per visible surface (scissored to its box), the loop runs only while something moves. Without WebGL nothing here runs and nav-bar.css stays in charge. When glass-real.js is active (html.gr-on) this file waits for its 'glass-fallback' event. */
 (function () {
+  if (/[?&](ng|glass)=0\b/.test(location.search)) return;           // ?ng=0 = no overlay glass, ?glass=0 = no glass at all (tests with fixed waits use it)
   const host = document.querySelector('.nav-host'), navW = document.getElementById('nav'), setW = document.getElementById('settings');
   const nb = navW && navW.querySelector('.nb'), sb = setW && setW.querySelector('.nb');
   if (!host || !nb || !sb) return;
@@ -27,7 +28,7 @@ precision highp float;
 precision mediump float;
 #endif
 #define MT ${MT}
-uniform vec2 res;uniform float q,f,v,vis,po,g,nt;uniform vec4 b,pill,tl[MT];
+uniform vec2 res;uniform float q,f,v,vis,po,g,nt,lem,ton;uniform vec4 b,pill,tq,tl[MT];
 float sd(vec2 p,vec4 b,float f){float h=min(b.z,b.w),r;bool cr=f<0.0||f>.95;r=cr?h*abs(f):min(h*f*1.15,h);vec2 d=abs(p-b.xy)-b.zw+r,m=max(d,0.0);float l=cr?length(m):sqrt(sqrt(dot(m*m,m*m)));return l+min(max(d.x,d.y),0.0)-r;}
 float cov(float d){return clamp(.5-d,0.0,1.0);}
 vec3 dome(vec2 p,vec4 b,float f,float w){
@@ -36,20 +37,31 @@ vec3 dome(vec2 p,vec4 b,float f,float w){
  return vec3(g*e,sqrt(max(1.0-e*e,0.0)));
 }
 // premultiplied RGBA. Recipe tint mix(c*.88,.04,.18): the CSS frost layer does the *.88, here a dark veil (alpha v) + rim glow
-vec4 glass(vec2 p,vec4 b,float f,float v){
- float h=min(min(b.z,b.w),93.0*q),d=sd(p,b,f);
- float rr=f<0.0?f:min(1.0,max(f,.25));
- vec2 g=normalize(vec2(sd(p+vec2(1,0),b,rr)-sd(p-vec2(1,0),b,rr),sd(p+vec2(0,1),b,rr)-sd(p-vec2(0,1),b,rr))+1e-5);
+float smin3(float a,float b,float k){float h=max(k-abs(a-b),0.0)/k;return min(a,b)-h*h*h*k/6.0;}
+float sdS(vec2 p){float d=sd(p,b,f);return ton>.5?smin3(d,sd(p,tq,1.0),max(lem,.001)):d;}   // bar (+ liquid toast joined by a smooth-min neck, nav surface only)
+vec4 glassG(vec2 p,float d,vec2 g,float h,float v){
  float ed=clamp(1.0+d/h,0.0,1.0);
  vec3 n=vec3(g*ed,sqrt(max(1.0-ed*ed,0.0)));
  float rim=1.0-smoothstep(0.0,6.0*q,-d);
  float lite=rim*(.12+.14*abs(n.y))+pow(1.0-n.z,3.0)*.06;
  return vec4(vec3(.026*v+lite),v);
 }
+vec4 glass(vec2 p,vec4 b,float f,float v){
+ float h=min(min(b.z,b.w),93.0*q),d=sd(p,b,f),rr=f<0.0?f:min(1.0,max(f,.25));
+ vec2 g=normalize(vec2(sd(p+vec2(1,0),b,rr)-sd(p-vec2(1,0),b,rr),sd(p+vec2(0,1),b,rr)-sd(p-vec2(0,1),b,rr))+1e-5);
+ return glassG(p,d,g,h,v);
+}
 vec4 bar(vec2 p){
- vec4 c=vec4(0.,0.,0.,.4*(1.0-smoothstep(-20.0*q,50.0*q,sd(p-vec2(0,14.0*q),b,f))));
- float a=cov(sd(p,b,f));
- return a>0.0?mix(c,glass(p,b,f,v),a):c;
+ vec4 c=vec4(0.,0.,0.,.4*(1.0-smoothstep(-20.0*q,50.0*q,sdS(p-vec2(0,14.0*q)))));
+ float d=sdS(p),a=cov(d);
+ if(a<=0.0)return c;
+ if(ton>.5){                              // merged shape: the normal comes from the merged distance field
+  vec2 g=normalize(vec2(sdS(p+vec2(1,0))-sdS(p-vec2(1,0)),sdS(p+vec2(0,1))-sdS(p-vec2(0,1)))+1e-5);
+  float aB=sd(p,b,f),aT=sd(p,tq,1.0),wB=clamp(.5+.5*(aT-aB)/max(lem,.001),0.0,1.0);
+  float h=mix(min(tq.z,tq.w),min(min(b.z,b.w),93.0*q),wB);
+  return mix(c,glassG(p,d,g,max(h,1.0),v),a);
+ }
+ return mix(c,glass(p,b,f,v),a);
 }
 void main(){
  vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);
@@ -84,6 +96,7 @@ void main(){
 
   const c = document.createElement('canvas'); c.id = 'ng-gl'; c.setAttribute('aria-hidden', 'true');
   const fr = S.map(s => { const e = document.createElement('i'); e.className = 'ng-frost' + (s.toast ? ' t' : ''); e.setAttribute('aria-hidden', 'true'); return e; });
+  const ft = Object.assign(document.createElement('i'), { className: 'ng-frost t' }); ft.setAttribute('aria-hidden', 'true');   // frost behind the liquid toast body
   let gl, U = {}, dpr = 1, q = 1, raf = 0, last = 0, g = 0, idle = 0, sig = '', live = false;
   const TL = new Float32Array(MT * 4);
 
@@ -99,7 +112,7 @@ void main(){
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    ['res', 'q', 'f', 'v', 'vis', 'po', 'g', 'nt', 'b', 'pill', 'tl'].forEach(n => U[n] = gl.getUniformLocation(P, n));
+    ['res', 'q', 'f', 'v', 'vis', 'po', 'g', 'nt', 'b', 'pill', 'tl', 'tq', 'lem', 'ton'].forEach(n => U[n] = gl.getUniformLocation(P, n));
     gl.clearColor(0, 0, 0, 0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);   // surfaces stack as premultiplied "over"
     return true;
   }
@@ -123,22 +136,26 @@ void main(){
     const bx = r => [(r.left - o.left + r.width / 2) * dpr, (r.top - o.top + r.height / 2) * dpr, r.width / 2 * dpr, r.height / 2 * dpr];
     g += (target - g) * Math.min(1, dt * 14); if (Math.abs(target - g) < .01) g = target;
     const B = R.map(bx), PL = [pN, pS].map(e => bx(e.getBoundingClientRect())), T = S.map((s, i) => V[i] > .003 ? s.tiles.map(t => bx(t.getBoundingClientRect())) : []);
-    const sg = [B, PL, T, V, poS, g].flat(3).map(v => Math.round(v * 20)).join();
+    const Q = window.ToastLiquid, ton = Q && Q.on && Q.hx > .5 ? 1 : 0, TQ = ton ? bx({ left: Q.x - Q.hx, top: Q.y - Q.hy, width: Q.hx * 2, height: Q.hy * 2 }) : [0, 0, 0, 0], lem = ton ? Q.lem * dpr : 0;   // liquid toast (toast.js)
+    const sg = [B, PL, T, V, poS, g, TQ, ton, lem].flat(3).map(v => Math.round(v * 20)).join();
     const moved = sg !== sig; sig = sg;
     if (!moved) return g !== target;
     gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
     S.forEach((s, i) => {
       if (V[i] <= .003) return;
-      const b = B[i], m = 70 * q, x0 = Math.max(0, Math.floor(b[0] - b[2] - m)), x1 = Math.min(c.width, Math.ceil(b[0] + b[2] + m)), y0 = Math.max(0, Math.floor(b[1] - b[3] - m)), y1 = Math.min(c.height, Math.ceil(b[1] + b[3] + m));
+      const b = B[i], m = 70 * q, lq = i === 0 && ton, bb = lq ? [Math.min(b[0] - b[2], TQ[0] - TQ[2]), Math.max(b[0] + b[2], TQ[0] + TQ[2]), Math.min(b[1] - b[3], TQ[1] - TQ[3]), Math.max(b[1] + b[3], TQ[1] + TQ[3])] : [b[0] - b[2], b[0] + b[2], b[1] - b[3], b[1] + b[3]];   // nav box, grown to hold the toast and the neck
+      const x0 = Math.max(0, Math.floor(bb[0] - m)), x1 = Math.min(c.width, Math.ceil(bb[1] + m)), y0 = Math.max(0, Math.floor(bb[2] - m)), y1 = Math.min(c.height, Math.ceil(bb[3] + m));
       if (x1 <= x0 || y1 <= y0) return;
       gl.scissor(x0, c.height - y1, x1 - x0, y1 - y0);                    // only this surface's box (+ shadow reach) is shaded
       TL.fill(0); T[i].forEach((t, j) => TL.set(t, j * 4));
       gl.uniform4f(U.b, ...b); gl.uniform1f(U.f, s.toast ? 1 : -.8); gl.uniform1f(U.v, s.toast ? VEIL_T : VEIL); gl.uniform1f(U.vis, V[i]);
       gl.uniform4f(U.pill, ...(i < 2 ? PL[i] : [0, 0, 0, 0])); gl.uniform1f(U.po, i === 0 ? 1 : i === 1 ? poS : 0); gl.uniform1f(U.g, i === 0 ? g : 0);
       gl.uniform1f(U.nt, T[i].length); gl.uniform4fv(U.tl, TL);
+      gl.uniform4f(U.tq, ...TQ); gl.uniform1f(U.lem, lem); gl.uniform1f(U.ton, i === 0 ? ton : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     });
     R.forEach((r, i) => { const f = fr[i].style; f.left = r.left - h.left + 'px'; f.top = r.top - h.top + 'px'; f.width = r.width + 'px'; f.height = r.height + 'px'; f.borderRadius = r.height / 2 * (S[i].toast ? 1 : .8) + 'px'; f.opacity = V[i]; f.display = V[i] > .01 ? 'block' : 'none' });
+    { const f = ft.style; f.display = ton ? 'block' : 'none'; if (ton) { f.left = Q.x - Q.hx - h.left + 'px'; f.top = Q.y - Q.hy - h.top + 'px'; f.width = Q.hx * 2 + 'px'; f.height = Q.hy * 2 + 'px'; f.borderRadius = Q.hy + 'px'; f.opacity = 1 } }
     return true;
   }
   function frame(t) {
@@ -153,7 +170,8 @@ void main(){
 
   function start() {
   if (!setup()) return;
-  host.prepend(...fr, c);
+  host.prepend(...fr, ft, c);
+  const Lq = window.ToastLiquid = window.ToastLiquid || { kicks: [] }; Lq.kicks.push(kick);
   c.addEventListener('webglcontextlost', e => { e.preventDefault(); off() });
   c.addEventListener('webglcontextrestored', () => { U = {}; if (setup()) on() });
   ['pointerdown', 'pointerup', 'pointercancel', 'click', 'keydown'].forEach(ev => host.addEventListener(ev, kick, true));

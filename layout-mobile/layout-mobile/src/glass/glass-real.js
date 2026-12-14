@@ -7,12 +7,12 @@
    The shader draws bezel + panel, then the glass surfaces on top, sampling that texture for refraction. Nav, action bars and toasts stay normal DOM above the canvas (icons, text, hit areas); only their glass is drawn here.
    Modals, sheet and the page-transition ghost are appended to <body>, so they stay normal DOM above the canvas and are not refracted (yet).
    Idle = nothing runs. Active = one paint per frame until 8 quiet frames (scroll, transitions, WAAPI animations, mutations).
-   Without HTML-in-Canvas (Firefox, Safari, Chrome < 157) or on any failure this file undoes itself and nav-glass.js (overlay glass) takes over via the 'glass-fallback' event. Opt out: ?gl=0. Frame HUD: ?glhud. */
+   Without HTML-in-Canvas (Firefox, Safari, Chrome < 157) or on any failure this file undoes itself and nav-glass.js (overlay glass) takes over via the 'glass-fallback' event. Opt out: ?gl=0 (or ?glass=0 = all glass). Frame HUD: ?glhud. */
 (function () {
   const root = document.documentElement, panel = document.querySelector('.panel'), host = document.querySelector('.nav-host');
   const navW = document.getElementById('nav'), setW = document.getElementById('settings');
   const nb = navW && navW.querySelector('.nb'), sb = setW && setW.querySelector('.nb');
-  if (!panel || !host || !nb || !sb || /[?&]gl=0\b/.test(location.search)) return;
+  if (!panel || !host || !nb || !sb || /[?&](gl|glass)=0\b/.test(location.search)) return;
   const P = HTMLCanvasElement.prototype;
   if (!('content' in P && 'requestPaint' in P && 'updateElementGeometry' in P) || !window.WebGL2RenderingContext || !('texElementSubImage2D' in WebGL2RenderingContext.prototype)) return;
 
@@ -32,7 +32,7 @@ precision highp float;
 #define NS ${NS}
 #define NB ${NB}
 #define TT ${TT}
-uniform sampler2D pg;uniform vec2 res;uniform vec4 pr,pn,ps,sb[NS],sp[NS],tl[TT],tp[TT];uniform vec3 bz;uniform float q,gr,poS,sy,tv[TT];
+uniform sampler2D pg;uniform vec2 res;uniform vec4 pr,pn,ps,sb[NS],sp[NS],tl[TT],tp[TT];uniform vec3 bz;uniform vec4 tq;uniform float q,gr,poS,sy,lem,ton,tv[TT];
 out vec4 o;
 vec3 bg(vec2 p){vec2 u=(p-pr.xy)/pr.zw;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return bz;vec4 s=texture(pg,u);return mix(bz,s.rgb,s.a);}
 float sd(vec2 p,vec4 b,float f){float h=min(b.z,b.w),r;bool cr=f<0.0||f>.95;r=cr?h*abs(f):min(h*f*1.15,h);vec2 d=abs(p-b.xy)-b.zw+r,m=max(d,0.0);float l=cr?length(m):sqrt(sqrt(dot(m*m,m*m)));return l+min(max(d.x,d.y),0.0)-r;}
@@ -42,10 +42,10 @@ vec3 blur(vec2 p,float r){
  for(int i=0;i<6;i++){float a=float(i)*2.39996,d=sqrt((float(i)+.5)/6.0)*r;vec2 o=vec2(cos(a),sin(a))*d;c+=bg(p+o)+bg(p+vec2(-o.x,o.y));}
  return c/13.0;
 }
-vec3 glass(vec2 p,vec4 b,float f,float v){
- float px=q*2.95,h=min(min(b.z,b.w),93.0*q),d=sd(p,b,f),t=clamp(-d/(.65*h),0.0,1.0),m=(1.0-t)*(1.0-t);
- float rr=f<0.0?f:min(1.0,max(f,.25));
- vec2 g=normalize(vec2(sd(p+vec2(1,0),b,rr)-sd(p-vec2(1,0),b,rr),sd(p+vec2(0,1),b,rr)-sd(p-vec2(0,1),b,rr))+1e-5);
+float smin3(float a,float b,float k){float h=max(k-abs(a-b),0.0)/k;return min(a,b)-h*h*h*k/6.0;}
+float sdM(vec2 p){return smin3(sd(p,sb[0],-.8),sd(p,tq,1.0),max(lem,.001));}   // nav bar + liquid toast, joined by a smooth-min neck
+vec3 glassG(vec2 p,float d,vec2 g,float h,float v){
+ float px=q*2.95,t=clamp(-d/(.65*h),0.0,1.0),m=(1.0-t)*(1.0-t);
  float ed=clamp(1.0+d/h,0.0,1.0);
  vec3 n=vec3(g*ed,sqrt(max(1.0-ed*ed,0.0))),rf=refract(vec3(0,0,-1),n,1.0/1.35);
  vec2 offL=rf.xy/max(-rf.z,.2)*h*.4,offO=-g*m*90.0*px*1.02;
@@ -55,6 +55,11 @@ vec3 glass(vec2 p,vec4 b,float f,float v){
  c=mix(c*(.88-(v-.18)*.6),vec3(.04),v);
  float rim=1.0-smoothstep(0.0,6.0*q,-d);
  return c+rim*(.12+.14*abs(n.y))+pow(1.0-n.z,3.0)*.06;
+}
+vec3 glass(vec2 p,vec4 b,float f,float v){
+ float h=min(min(b.z,b.w),93.0*q),d=sd(p,b,f),rr=f<0.0?f:min(1.0,max(f,.25));
+ vec2 g=normalize(vec2(sd(p+vec2(1,0),b,rr)-sd(p-vec2(1,0),b,rr),sd(p+vec2(0,1),b,rr)-sd(p-vec2(0,1),b,rr))+1e-5);
+ return glassG(p,d,g,h,v);
 }
 vec3 dome(vec2 p,vec4 b,float f,float w){
  float d=sd(p,b,f),e=clamp(1.0+d/w,0.0,1.0);
@@ -71,14 +76,25 @@ void main(){
  if(p.y>sy){
   float sh=0.0;
   for(int i=0;i<NS;i++){
-   float vs=sp[i].x;vec4 b=sb[i];vec2 dd=abs(p-b.xy)-b.zw;
-   if(vs<.003||max(dd.x,dd.y)>90.0*q)continue;
-   sh=max(sh,vs*(1.0-smoothstep(-20.0*q,50.0*q,sd(p-vec2(0,14.0*q),b,i<NB?-.8:1.0))));
+   float vs=sp[i].x;vec4 b=sb[i];vec2 dd=abs(p-b.xy)-b.zw;bool lq=i==0&&ton>.5;
+   if(vs<.003||(!lq&&max(dd.x,dd.y)>90.0*q))continue;
+   sh=max(sh,vs*(1.0-smoothstep(-20.0*q,50.0*q,lq?sdM(p-vec2(0,14.0*q)):sd(p-vec2(0,14.0*q),b,i<NB?-.8:1.0))));
   }
   c*=1.0-.4*sh;
   for(int i=0;i<NS;i++){
    float vs=sp[i].x;vec4 b=sb[i];vec2 dd=abs(p-b.xy)-b.zw;
-   if(vs<.003||max(dd.x,dd.y)>2.0)continue;
+   if(vs<.003)continue;
+   if(i==0&&ton>.5){                       // liquid toast out: ONE merged shape (bar + neck + toast); the normal comes from the merged distance field
+    float d=sdM(p);
+    if(d<1.0){
+     vec2 g=normalize(vec2(sdM(p+vec2(1,0))-sdM(p-vec2(1,0)),sdM(p+vec2(0,1))-sdM(p-vec2(0,1)))+1e-5);
+     float aB=sd(p,b,-.8),aT=sd(p,tq,1.0),wB=clamp(.5+.5*(aT-aB)/max(lem,.001),0.0,1.0);
+     float h=mix(min(tq.z,tq.w),min(min(b.z,b.w),93.0*q),wB);
+     c=mix(c,glassG(p,d,g,max(h,1.0),sp[i].y),cov(d)*vs);
+    }
+    continue;
+   }
+   if(max(dd.x,dd.y)>2.0)continue;
    float f=i<NB?-.8:1.0,a=cov(sd(p,b,f));
    if(a>0.0)c=mix(c,glass(p,b,f,sp[i].y),a*vs);
   }
@@ -123,7 +139,7 @@ void main(){
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const U = {}; ['pg', 'res', 'pr', 'pn', 'ps', 'sb', 'sp', 'tl', 'tp', 'tv', 'bz', 'q', 'gr', 'poS', 'sy'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+  const U = {}; ['pg', 'res', 'pr', 'pn', 'ps', 'sb', 'sp', 'tl', 'tp', 'tv', 'bz', 'q', 'gr', 'poS', 'sy', 'tq', 'lem', 'ton'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
   const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(n => gl.texParameteri(gl.TEXTURE_2D, n, gl.CLAMP_TO_EDGE));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -155,11 +171,12 @@ void main(){
     const V = S.map(vis), B = S.map(s => bx(s.el.getBoundingClientRect(), o)), PL = [pN, pS].map(e => bx(e.getBoundingClientRect(), o)), poS = +cs(pS).opacity;
     const TB = tiles.map(t => V[t.s.i] > .003 ? bx(t.el.getBoundingClientRect(), o) : [0, 0, 0, 0]), target = nb.classList.contains('dragging') ? 1 : 0;
     g += (target - g) * Math.min(1, dt * 14); if (Math.abs(target - g) < .01) g = target;
-    const key = [B, PL, TB, V, poS, g].flat(2).map(v => Math.round(v * 20)).join(), moved = key !== sig; sig = key;
+    const Q = window.ToastLiquid, ton = Q && Q.on && Q.hx > .5 ? 1 : 0, TQ = ton ? bx({ left: Q.x - Q.hx, top: Q.y - Q.hy, width: Q.hx * 2, height: Q.hy * 2 }, o) : [0, 0, 0, 0], lem = ton ? Q.lem * dpr : 0;   // liquid toast (toast.js)
+    const key = [B, PL, TB, V, poS, g, TQ, ton, lem].flat(2).map(v => Math.round(v * 20)).join(), moved = key !== sig; sig = key;
     S.forEach((s, i) => { SB.set(B[i], i * 4); SP.set([V[i], s.toast ? VEIL_T : VEIL, 0, 0], i * 4) });
     tiles.forEach((t, j) => { TL.set(TB[j], j * 4); TP.set(B[t.s.i], j * 4); TV[j] = V[t.s.i] });
     gl.uniform4fv(U.sb, SB); gl.uniform4fv(U.sp, SP); gl.uniform4fv(U.tl, TL); gl.uniform4fv(U.tp, TP); gl.uniform1fv(U.tv, TV);
-    gl.uniform4f(U.pn, ...PL[0]); gl.uniform4f(U.ps, ...PL[1]); gl.uniform1f(U.poS, poS); gl.uniform1f(U.gr, g);
+    gl.uniform4f(U.pn, ...PL[0]); gl.uniform4f(U.ps, ...PL[1]); gl.uniform1f(U.poS, poS); gl.uniform1f(U.gr, g); gl.uniform4f(U.tq, ...TQ); gl.uniform1f(U.lem, lem); gl.uniform1f(U.ton, ton);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return moved || g !== target;
   }
@@ -167,6 +184,7 @@ void main(){
   function undo() {                                                    // any failure: give the panel back to <body>, let nav-glass.js take over
     live = false; cancelAnimationFrame(raf); c.onpaint = null;
     document.body.prepend(panel); panel.removeAttribute('drawable'); c.remove(); hud && hud.remove();
+    const Lu = window.ToastLiquid; Lu && (Lu.kicks = Lu.kicks.filter(f => f !== kick));
     root.classList.remove('gr-on', 'ng-on'); window.GlassReal = null; dispatchEvent(new Event('glass-fallback'));
   }
   const spin = () => document.getAnimations().some(a => a.playState === 'running' && a.effect && (a.effect.getComputedTiming().iterations !== Infinity || panel.contains(a.effect.target)));   // endless ones count only inside the panel (skeleton shimmer): they are part of the texture
@@ -205,6 +223,7 @@ void main(){
   new ResizeObserver(() => { if (live) { layout(); kick() } }).observe(c);
   document.addEventListener('visibilitychange', kick); document.fonts && document.fonts.ready.then(kick);
   c.addEventListener('webglcontextlost', e => { e.preventDefault(); undo() });
+  const Lq = window.ToastLiquid = window.ToastLiquid || { kicks: [] }; Lq.kicks.push(kick);
   window.GlassReal = { canvas: c, kick, undo };
   c.requestPaint();
 })();

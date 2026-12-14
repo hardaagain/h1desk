@@ -18,7 +18,7 @@ Edit `src/`, never `dist/`. Read only the files your task needs (tables below).
 | nav bar look / behaviour | `src/nav-bar/nav-bar.css`, `nav-bar.js`, `src/motion/indfx.js` |
 | glass (WebGL): nav, settings, action bars, action toasts: tint, rim, shadow, pill, drag lens | `src/nav-bar/nav-glass.js` (shader + numbers), `nav-glass.css` |
 | springs, press feedback | `src/motion/spr.js`, `press.js` |
-| toast that comes out of the nav | `src/toast/toast.js`, `toast.css` |
+| toast that comes out of the nav (physics + label) | `src/toast/toast.js`, `toast.css`; its glass body and neck are in the shaders of `glass-real.js` / `nav-glass.js` (`sdM` / `sdS`) |
 | Settings container (sheet) / its content | `src/sheet/*` / `src/settings/*` |
 | page switch animation, router | `src/app/pages.js`, `src/app/page-transition.css` |
 | how pages talk to each other | `src/app/wiring.js` |
@@ -101,8 +101,8 @@ To cut a page into real modules later you must first pass shared state explicitl
 ## Do not revert (measured decisions)
 - Backdrops `.sh-back` `.jm-back` `.jv-back` `.pm-back` blur what is behind them (`backdrop-filter`) **on purpose** (owner's decision). Keep the blur, even though it costs frames (the sheet measured 13 late frames per 105 with blur, 1.7 without). The moving `.sheet` itself has no `backdrop-filter` (alpha .95): keep it that way.
 - Glass: the dialogs' backdrop blur stays (see above). Under `html.gt-on` the dialogs only get a lower alpha (`--gt-a`, .8) so the already-blurred backdrop shows through; the moving `.sheet`/`.jm`/`.pm` still have no `backdrop-filter`. Real mode keeps modals, sheet and the page-transition ghost OUTSIDE the canvas (appended to body); do not move them in without re-testing taps, focus and the file input.
-- Tests that use fixed waits load `?gl=0&gt=0` (software GL is a few fps). Real glass is covered by `tests/glass.py` (needs Chromium >= 157, skips otherwise).
-- Toast liquid: geometry is cached in `place()`, the toast rect is computed from its transform. No `getBoundingClientRect` inside the per-frame render (it forced layout every frame).
+- Tests that use fixed waits load `?glass=0` (software GL is a few fps; `?glass=0` switches every glass engine off, `?gl=0` only real mode, `?gt=0` only dialog glass, `?ng=0` only overlay glass). Real glass, liquid toast and the plain-toast path are covered by `tests/glass.py` (needs Chromium >= 157, skips otherwise).
+- Toast: liquid glass (motion ported from `Nav_bar_liquid_glass.html`). `toast.js` owns only the physics and the text label and publishes the body to `window.ToastLiquid`; the glass engines draw body + neck as ONE smooth-min shape with the nav bar. Geometry is cached in `show()`: no layout reads inside the per-frame loop. Without a glass engine the same motion moves a plain DOM capsule (`.toast.plain`).
 - Page transition: `Pages.show` makes a ghost clone of the old page (`.pg-ghost`). The ghost keeps the same ids on purpose (CSS is scoped by `#pg-NAME`); the router only touches `.panel > .pg`. Interrupts continue from the live value. Reduced motion = cross-fade.
 - Playbook's action bar is a copy of the Journal's: ids `pbj-*`, body state classes `pjact` `pjhold` `pjsel`. Never share ids or state classes between the two.
 
@@ -126,7 +126,7 @@ Keep the naming of the original repo: `NAME.css` (shared), `NAME.mobile.css`, `N
 | `src/glass/glass-real.css` | real-glass mode (`html.gr-on`): panel placement inside the canvas, `?glhud` box |
 | `src/glass/glass-top.css` | glass for the Settings sheet and the add/edit modals (`html.gt-on`): dialog alpha `--gt-a` (.8), canvas `#gt` above them |
 | `src/nav-bar/nav-glass.css` | glass look of those surfaces, only under `html.ng-on` (no WebGL = old look stays) |
-| `src/toast/toast.css` | liquid toast that comes out of the nav tile (shared) |
+| `src/toast/toast.css` | liquid toast label (shared); the glass body is drawn by the glass engine |
 | `src/toast/toast.mobile.css` | toast: mobile placement |
 | `src/sheet/sheet.mobile.css` | bottom sheet (Settings container): mobile |
 | `src/overview/overview.css` | Overview page |
