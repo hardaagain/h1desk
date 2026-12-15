@@ -4,18 +4,20 @@
    Bezel size and panel curve live in layout.mobile.css / layout.desktop.css (--bezel-size, --panel-radius). */
 :root {
   /* THE PALETTE: the only neutral colours in the app. Everything else is one of these, or one of them at lower opacity. */
-  --c-black: #08090B;      /* Deep Black: main background */
-  --c-obsidian: #111317;   /* Obsidian: card background */
-  --c-graphite: #1A1D22;   /* Graphite: elevated surfaces (modals, inputs, sheets) */
-  --c-steel: #343940;      /* Steel Grey: borders, dividers, pressed / raised fills */
-  --c-silver: #C6C9CE;     /* Soft Silver: secondary text and icons */
-  --c-white: #F2F3F5;      /* Pure White: primary text */
-  --muted: rgb(198 201 206/.7);   /* Soft Silver, third tier (labels, captions) */
-  --dim: rgb(198 201 206/.45);    /* Soft Silver, faint (placeholders, empty icons) */
+  --c-void: #000000;       /* Void: main background */
+  --c-deep: #080808;       /* Deep: primary surface (cards) */
+  --c-carbon: #101010;     /* Carbon: secondary surface */
+  --c-graphite: #181818;   /* Graphite: elevated surfaces (modals, inputs, sheets) */
+  --c-slate: #222222;      /* Slate: interactive surface */
+  --c-iron: #303030;       /* Iron: hover / active, borders, dividers, pressed fills */
+  --c-silver: #C8C8C8;     /* Silver: secondary text and icons */
+  --c-white: #F2F2F2;      /* White: primary text (a touch off pure white on purpose) */
+  --muted: rgb(200 200 200/.7);   /* Silver, third tier (labels, captions) */
+  --dim: rgb(200 200 200/.45);    /* Silver, faint (placeholders, empty icons) */
   --up: #5fd38d; --dn: #e24b4a;   /* gain / loss: one place, every page and modal sees them */
-  --bezel: var(--c-black);
-  --panel: var(--c-black);
-  --panel-edge: var(--c-steel);
+  --bezel: var(--c-void);
+  --panel: var(--c-void);
+  --panel-edge: var(--c-iron);
   --fg: var(--c-white);
   color-scheme: dark;
 }

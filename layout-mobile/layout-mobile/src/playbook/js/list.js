@@ -4,7 +4,7 @@
     let o = '', y = 50;
     for (let i = 0; i < 5; i++) {
       const x = 9 + i * 14, h = 6 + r() * 16, t = Math.max(14, Math.min(70, y + (r() - .55) * 18)); y = t;
-      o += `<line x1="${x + 4}" x2="${x + 4}" y1="${t - 5}" y2="${t + h + 5}" stroke="#343940" stroke-width=".7"/><rect x="${x}" y="${t}" width="8" height="${h}" fill="#C6C9CE" stroke="#343940" stroke-width=".7"/>`;
+      o += `<line x1="${x + 4}" x2="${x + 4}" y1="${t - 5}" y2="${t + h + 5}" stroke="#303030" stroke-width=".7"/><rect x="${x}" y="${t}" width="8" height="${h}" fill="#C8C8C8" stroke="#303030" stroke-width=".7"/>`;
     }
     return { svg: `<svg class="ch" viewBox="0 0 80 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${o}</svg>` };
   }

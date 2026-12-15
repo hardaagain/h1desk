@@ -23,7 +23,7 @@
   };
   const ic = n => '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
   const fm = (n, k) => Money.fmt(n, k, true);
-  const symIcon = k => window.Journal && Journal.symIcon ? Journal.symIcon(k) : '<span class="sy" style="background:#343940">' + esc(String(k).slice(0, 2).toUpperCase()) + '</span>';
+  const symIcon = k => window.Journal && Journal.symIcon ? Journal.symIcon(k) : '<span class="sy" style="background:#303030">' + esc(String(k).slice(0, 2).toUpperCase()) + '</span>';
   const lab = s => { const p = s.split('-'); return MON[p[1] - 1] + ' ' + +p[2]; };
 
   let SRC = {

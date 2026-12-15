@@ -12,7 +12,7 @@
     document.body.appendChild(cv);
     const area = els.reduce((a, el) => { const r = el.getBoundingClientRect(); return a + r.width * r.height; }, 0);
     const step = Math.max(5, Math.sqrt(area / 5000));
-    const light = ['#C6C9CE', '#C6C9CE', '#C6C9CE', '#C6C9CE'], dark = ['#343940', '#343940', 'rgb(198 201 206/.45)', '#1A1D22'];
+    const light = ['#C8C8C8', '#C8C8C8', '#C8C8C8', '#C8C8C8'], dark = ['#303030', '#303030', 'rgb(200 200 200/.45)', '#181818'];
     const ps = [];
     els.forEach(el => {
       const r = el.getBoundingClientRect(), im = el.querySelector('.pb-im'), ir = im && im.getBoundingClientRect();

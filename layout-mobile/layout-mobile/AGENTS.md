@@ -98,6 +98,20 @@ Built from the app's own pieces so it looks like the rest: the bezel + panel fra
 So a fragment may use any variable or function from the other fragments of the same page, but it cannot be loaded alone. Each fragment's first line lists what it `defines`.
 To cut a page into real modules later you must first pass shared state explicitly. Not done yet on purpose (no refactor risk).
 
+## Palette (layout.css `:root`; the only neutral colours in the app)
+| token | hex | role |
+|---|---|---|
+| `--c-void` | #000000 | main background (bezel, panel) |
+| `--c-deep` | #080808 | primary surface (cards, dialogs' base) |
+| `--c-carbon` | #101010 | secondary surface (small close buttons, quiet fills) |
+| `--c-graphite` | #181818 | elevated surface (inputs, sheets, selected chips) |
+| `--c-slate` | #222222 | interactive surface (controls, dividers, tracks) |
+| `--c-iron` | #303030 | hover / active, borders, pressed fills |
+| `--c-silver` | #C8C8C8 | secondary text and icons (`--muted`, `--dim` are Silver at .7 / .45) |
+| `--c-white` | #F2F2F2 | primary text |
+Use a token or one of them at lower opacity; no new greys. Only semantic colours stay outside the palette: gain/loss (`--up`, `--dn`), the symbol badges in `journal/js/state.js`, delete red in auth.
+Plain fills are solid tokens (alpha ladder: <=.04 Carbon, <=.08 Graphite, <=.12 Slate, above Iron; `:active` = Iron). Dots, the sheet grab handle and the preview spinner stay alpha on purpose (they are shapes). PWA icons: `python3 tools/darken_icons.py` (default strength puts the icon background on Deep).
+
 ## Do not revert (measured decisions)
 - Backdrops `.sh-back` `.jm-back` `.jv-back` `.pm-back` blur what is behind them (`backdrop-filter`) **on purpose** (owner's decision). Keep the blur, even though it costs frames (the sheet measured 13 late frames per 105 with blur, 1.7 without). The moving `.sheet` itself has no `backdrop-filter` (alpha .95): keep it that way.
 - Glass: the dialogs' backdrop blur stays (see above). Under `html.gt-on` the dialogs only get a lower alpha (`--gt-a`, .8) so the already-blurred backdrop shows through; the moving `.sheet`/`.jm`/`.pm` still have no `backdrop-filter`. Real mode keeps modals, sheet and the page-transition ghost OUTSIDE the canvas (appended to body); do not move them in without re-testing taps, focus and the file input.

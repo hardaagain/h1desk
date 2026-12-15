@@ -3,7 +3,7 @@
 html.ng-on :is(#nav .nb,#settings .nb,.nb.jact,.nb.pjact,.nb.dract){background:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 html.ng-on :is(#nav .nb,#settings .nb) .nb-ind{background:none;border-color:transparent;box-shadow:none}
 html.ng-on :is(#nav .nb,#settings .nb) .nb-ind::before,html.ng-on :is(#nav .nb,#settings .nb) .nb-ind::after{display:none}
-html.ng-on :is(#nav .nb,#settings .nb,.nb.jact,.nb.pjact,.nb.dract) .nb-tile{border-color:transparent;background:radial-gradient(circle calc(var(--s)*1.4) at var(--x,50%) var(--y,50%),rgb(242 243 245/var(--h)),transparent)}
+html.ng-on :is(#nav .nb,#settings .nb,.nb.jact,.nb.pjact,.nb.dract) .nb-tile{border-color:transparent;background:radial-gradient(circle calc(var(--s)*1.4) at var(--x,50%) var(--y,50%),rgb(242 242 242/var(--h)),transparent)}
 html.ng-on :is(.jt,.pb-ts){background:none;border-color:transparent;box-shadow:none}
 /* layers behind: frost (CSS blur of the page; CSS cannot refract) then the WebGL canvas (shadow, veil, rim, pill, lens) */
 .nav-host>.ng-frost{position:absolute;display:none;pointer-events:none;-webkit-backdrop-filter:blur(3px) brightness(.88) saturate(1.05);backdrop-filter:blur(3px) brightness(.88) saturate(1.05)}

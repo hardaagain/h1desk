@@ -9,7 +9,7 @@
     "trending-up": "<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>",
     "trending-down": "<path d=\"M16 17h6v-6\"/><path d=\"m22 17-8.5-8.5-5 5L2 7\"/>"
   });
-  const RC = { profit: '#5fd38d', loss: '#e24b4a', be: 'rgb(198 201 206/.7)' };
+  const RC = { profit: '#5fd38d', loss: '#e24b4a', be: 'rgb(200 200 200/.7)' };
   const ic = n => '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
   const pg = document.getElementById('pg-journal'), body = document.body, panel = document.querySelector('.panel');
   const $ = id => document.getElementById('j-' + id);
@@ -17,13 +17,13 @@
   const A = [['Cent', 'coin', undefined, 'cent', 10000], ['Real', 'wallet', undefined, 'usd', 10000], ['Demo', 'flask', undefined, 'usd', 10000]];   // [name, icon, id, currency, starting balance]
   const S = {
     NQ: { t: '100', c: '#0f95bf', f: 1 }, ES: { t: '500', c: '#c41730', f: 1 }, YM: { t: '30', c: '#14a0d7', f: 1 },
-    GC: { c: '#d79a00' }, SI: { c: '#C6C9CE' }
+    GC: { c: '#d79a00' }, SI: { c: '#C8C8C8' }
   };
   const K = Object.keys(S);
   const T = [[0, 3, 'NQ', '12 Nov'], [0, 1, 'GC', '10 Nov'], [1, 2, 'ES', '9 Nov'], [0, 2, 'NQ', '7 Nov'],
     [2, 1, 'SI', '5 Nov'], [0, 3, 'YM', '3 Nov'], [1, 1, 'GC', '1 Nov'], [2, 2, 'NQ', '29 Oct']];
   const FD = 'M1,10 Q1,2 9,2 H38 Q43,2 46,6 L50,11 Q52,13 56,13 H111 Q119,13 119,21 V80 Q119,88 111,88 H9 Q1,88 1,80 Z';
-  const BAR = '<path d="M42,23H58Q61,23 62,26L66,40Q67,43 64,43H36Q33,43 34,40L38,26Q39,23 42,23Z" fill="#F2F3F5"/><path d="M38,38L58,28L62,38Z" fill="COL"/>';
+  const BAR = '<path d="M42,23H58Q61,23 62,26L66,40Q67,43 64,43H36Q33,43 34,40L38,26Q39,23 42,23Z" fill="#F2F2F2"/><path d="M38,38L58,28L62,38Z" fill="COL"/>';
 
   let tab = 'trade', op = null, busy = false, held = null, tm = null, sx = 0, sy = 0, ht = 0,
     tt = null, dt = null, pt = null, hinted = false, sm = false, sset = new Set();

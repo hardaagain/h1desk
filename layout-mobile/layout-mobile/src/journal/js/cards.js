@@ -10,7 +10,7 @@
     let o = '';
     for (let i = 0; i < 4; i++) {
       const x = 12 + i * 18, h = 8 + r() * 22, t = 62 - i * 10 - r() * 5;
-      o += `<line x1="${x + 5}" x2="${x + 5}" y1="${t - 4 - r() * 6}" y2="${t + h + 4 + r() * 6}" stroke="#343940" stroke-width=".7"/><rect x="${x}" y="${t}" width="10" height="${h}" fill="#C6C9CE" stroke="#343940" stroke-width=".7"/>`;
+      o += `<line x1="${x + 5}" x2="${x + 5}" y1="${t - 4 - r() * 6}" y2="${t + h + 4 + r() * 6}" stroke="#303030" stroke-width=".7"/><rect x="${x}" y="${t}" width="10" height="${h}" fill="#C8C8C8" stroke="#303030" stroke-width=".7"/>`;
     }
     return `<svg class="ch" viewBox="0 0 80 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${o}</svg>`;
   }

@@ -8,6 +8,6 @@ color:var(--fg);font-family:var(--font);font-weight:500;font-size:max(11px,calc(
 border:1px solid transparent;text-shadow:0 1px 8px rgb(0 0 0/.5);
 opacity:0;will-change:transform,opacity}
 /* no WebGL: the same motion on a plain capsule (same colours the old toast had), without the liquid neck */
-.toast.plain{background:rgb(26 29 34);border-color:rgb(242 243 245/.07);text-shadow:none}
+.toast.plain{background:rgb(24 24 24);border-color:rgb(242 242 242/.07);text-shadow:none}
 .t-body{display:flex;align-items:center;gap:calc(8px*var(--k));white-space:nowrap}
 .toast svg{width:max(13px,calc(16px*var(--k)));height:max(13px,calc(16px*var(--k)));flex:none}

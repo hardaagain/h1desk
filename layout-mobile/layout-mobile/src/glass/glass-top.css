@@ -2,7 +2,7 @@
 /* The backdrop (.sh-back .jm-back .pm-back) keeps its CSS blur on purpose (AGENTS.md). The dialogs sit on that already-blurred, dimmed backdrop, so lowering their alpha gives frosted glass without any
    backdrop-filter on the moving element. Raise --gt-a if text gets hard to read over bright pages. */
 html.gt-on{--gt-a:.8}
-html.gt-on :is(.sheet,.jm,.pm){background:linear-gradient(180deg,rgb(242 243 245/.025),rgb(242 243 245/0)),rgb(17 19 23/var(--gt-a))}
+html.gt-on :is(.sheet,.jm,.pm){background:linear-gradient(180deg,rgb(242 242 242/.025),rgb(242 242 242/0)),rgb(8 8 8/var(--gt-a))}
 /* the shader draws the rim, so the CSS hairline highlight goes */
 html.gt-on :is(.sheet,.jm,.pm){box-shadow:0 24px 60px -20px #000}
 html.gt-on .sheet{box-shadow:0 -18px 40px -18px #000}
