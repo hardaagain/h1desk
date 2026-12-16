@@ -1,7 +1,0 @@
-/* src/glass/glass-real.css — real-glass mode (html.gr-on, Chrome 157+ HTML-in-Canvas): .panel lives inside #gr and is drawn by the shader */
-html.gr-on #gr{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
-/* inside the canvas the panel can't use body padding, so it takes the same bezel/safe-area insets itself */
-html.gr-on{--gi-t:max(var(--bezel-size),env(safe-area-inset-top));--gi-r:max(var(--bezel-size),env(safe-area-inset-right));--gi-b:max(var(--bezel-size),env(safe-area-inset-bottom));--gi-l:max(var(--bezel-size),env(safe-area-inset-left))}
-/* children of a <canvas> are not stretched by inset:, so left/top + explicit width/height */
-html.gr-on .panel{position:absolute;left:var(--gi-l);top:var(--gi-t);width:calc(100% - var(--gi-l) - var(--gi-r));height:calc(100% - var(--gi-t) - var(--gi-b))}
-#gr-hud{position:fixed;left:8px;top:8px;z-index:999;padding:4px 6px;border-radius:6px;background:rgb(0 0 0/.7);color:#9f9;font:11px/1.3 ui-monospace,monospace;pointer-events:none;white-space:pre}

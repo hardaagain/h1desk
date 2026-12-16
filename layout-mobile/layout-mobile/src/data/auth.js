@@ -1,11 +1,11 @@
-/* src/data/auth.js — login gate (Supabase Auth, email + password): validation, friendly errors, show/hide password, session restore, "Sign out" row in Settings. Does nothing when Data.on is false. */
+/* src/data/auth.js — login gate (Supabase Auth, email + password): validation, friendly errors, show/hide password, session restore, Data.signOut() for the UI; fires window event "data:ready" (detail = user) after the data is loaded. Does nothing when Data.on is false. */
 (function () {
   if (!Data.on) return;
   const $ = id => document.getElementById(id);
   const ov = $('auth'), f = $('au-f'), email = $('au-e'), pass = $('au-p'), msg = $('au-err'), go = $('au-go'), lbl = go.querySelector('.au-lbl'), eye = $('au-eye'),
     tin = $('au-in'), tup = $('au-up'), out = $('au-out'), title = $('au-t'), sub = $('au-s'), fields = $('au-fields'), rows = { e: $('au-re'), p: $('au-rp') };           // .au-field wrappers (they get .bad)
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const lock = on => document.querySelectorAll('.panel,.nav-host').forEach(x => x.inert = on);
+  const lock = on => document.querySelectorAll('#app').forEach(x => x.inert = on);
   const HINT = { in: '', up: 'At least 6 characters.' }, EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   let mode = 'in', busy = false;
 
@@ -52,7 +52,7 @@
 
   async function enter(user) {
     setBusy(true); ov.classList.add('au-load'); ov.classList.remove('au-retry'); title.textContent = 'Welcome back'; fade(title);
-    try { await Data.load(user); ov.hidden = true; lock(false); say(''); addSignOut(user.email); }
+    try { await Data.load(user); ov.hidden = true; lock(false); say(''); Data.user = user; dispatchEvent(new CustomEvent('data:ready', { detail: user })); }
     catch (e) {
       console.error(e); ov.classList.remove('au-load'); ov.classList.add('au-retry');
       title.textContent = "Couldn't load"; sub.textContent = 'Your data is safe. Check your connection.'; lbl.textContent = 'Try again'; say(friendly(e || {})[0], 'err'); show();
@@ -60,19 +60,11 @@
     setBusy(false);
   }
 
-  function addSignOut(mail) {                                                // its own group at the bottom of Settings (iOS pattern), not squeezed into Account
-    const first = document.querySelector('#st .grp'); if (!first) return;
-    if (!$('st-out')) {
-      first.closest('section').parentElement.insertAdjacentHTML('beforeend', '<section><div class="grp"><button class="row" type="button" id="st-out"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></span><span class="tx"><span class="nm">Sign out</span><span class="sb"></span></span></button></div></section>');
-      const b = $('st-out'); Press(b, { scale: .98 });
-      b.addEventListener('click', async () => {
-        try { await Data.flush(); } catch (e) { /* offline: the confirm below decides */ }
-        if (Data.pending() && !confirm('You have unsaved changes. Sign out anyway?')) return;
-        await Db.auth.signOut();                                             // SIGNED_OUT below reloads the page (clears the in-memory data)
-      });
-    }
-    $('st-out').querySelector('.sb').textContent = mail;
-  }
+  Data.signOut = async () => {                                               // the UI calls this from its own account screen
+    try { await Data.flush(); } catch (e) { /* offline: the confirm below decides */ }
+    if (Data.pending() && !confirm('You have unsaved changes. Sign out anyway?')) return;
+    await Db.auth.signOut();                                                 // SIGNED_OUT below reloads the page (clears the in-memory data)
+  };
 
   f.addEventListener('submit', async e => {
     e.preventDefault(); if (busy) return;

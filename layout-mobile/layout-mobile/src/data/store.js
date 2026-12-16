@@ -1,8 +1,15 @@
-/* src/data/store.js — Supabase store. Data.load(user) fills the pages, then every change is written behind the scenes: snapshot of the pages vs what was last written, only the difference goes out. Images go to Storage. */
+/* src/data/store.js — Supabase sync engine. Data.load(user) fills the app through the domain adapter, then every change is written behind the scenes: snapshot vs what was last written, only the difference goes out. Images go to Storage.
+   The UI plugs in with Data.bind({ snapshot(), hydrate(d), onChange(fn), loaded() }):
+     snapshot() -> { albums, trades, items, dreams }  (trades/items/dreams carry imgs:[{src, tf?}]; src is a blob:/data: URL or a signed URL)
+     hydrate({ albums, trades, items, dreams })        fills the app from the database (imgs already turned into signed URLs)
+     onChange(fn)                                      call fn whenever anything changes (store debounces 700 ms)
+     loaded()                                          optional: the first load finished
+   Without a bound adapter the app is simply empty and nothing is written. */
 (function () {
   if (!Data.on) return;
   const BUCKET = 'media', TTL = 60 * 60 * 24, MAX = 8 * 1024 * 1024;
   const DEFAULT_ALBUMS = [['Cent', 'coin'], ['Real', 'wallet'], ['Demo', 'flask']];
+  let domain = { snapshot: () => ({ albums: [], trades: [], items: [], dreams: [] }), hydrate() {}, onChange() {}, loaded() {} };
   let me = null, ready = false, timer = 0, fails = 0, chain = Promise.resolve(), wired = false;
   const prev = { albums: new Map(), trades: new Map(), items: new Map(), dreams: new Map() };   // id -> JSON of the row as last written
   const pathOf = new Map(), bad = new Set();                                // image src (blob: or signed url) -> storage path
@@ -11,7 +18,7 @@
 
   // rows exactly as the database stores them (images become {path, tf}); images without a path yet are left out until uploaded
   function rows() {
-    const J = Journal.snapshot(), P = Playbook.snapshot(), R = Dreams.snapshot();
+    const D = domain.snapshot(), J = { albums: D.albums, trades: D.trades }, P = D.items, R = D.dreams;
     const imgs = l => l.filter(i => pathOf.has(i.src)).map(i => i.tf ? { path: pathOf.get(i.src), tf: i.tf } : { path: pathOf.get(i.src) });
     const strip = r => ({ ...r, imgs: imgs(r.imgs) });
     return { albums: J.albums, trades: J.trades.map(strip), items: P.map(strip), dreams: R.map(strip), srcs: [...J.trades, ...P, ...R].flatMap(r => r.imgs.map(i => i.src)) };
@@ -76,14 +83,12 @@
     if (files.length) { const g = ok(await Db.storage.from(BUCKET).createSignedUrls(files, TTL)); g.data.forEach(x => x.signedUrl && url.set(x.path, x.signedUrl)); }
     const src = l => (l || []).filter(i => url.has(i.path)).map(i => { const u = url.get(i.path); pathOf.set(u, i.path); return i.tf ? { src: u, tf: i.tf } : { src: u }; });
     const albums = a.data.length ? a.data : DEFAULT_ALBUMS.map((x, i) => ({ id: uid(), name: x[0], icon: x[1], pos: i, currency: 'usd', start_balance: 0 }));   // new account: default albums, written by the first sync
-    Journal.hydrate({ albums, trades: t.data.map(r => ({ ...r, imgs: src(r.imgs) })) });
-    Playbook.hydrate(p.data.map(r => ({ ...r, imgs: src(r.imgs) })));
-    Dreams.hydrate(dr.data.map(r => ({ ...r, imgs: src(r.imgs) })));
+    domain.hydrate({ albums, trades: t.data.map(r => ({ ...r, imgs: src(r.imgs) })), items: p.data.map(r => ({ ...r, imgs: src(r.imgs) })), dreams: dr.data.map(r => ({ ...r, imgs: src(r.imgs) })) });
     const s = rows(), known = { albums: new Set(a.data.map(r => r.id)), trades: new Set(t.data.map(r => r.id)), items: new Set(p.data.map(r => r.id)), dreams: new Set(dr.data.map(r => r.id)) };
     for (const k of ['albums', 'trades', 'items', 'dreams']) prev[k] = new Map(s[k].filter(r => known[k].has(r.id)).map(r => [r.id, JSON.stringify(r)]));   // baseline = what the database already has
     ready = true;
-    if (!wired) { wired = true; Journal.onChange(sched); Playbook.onChange(sched); Dreams.onChange(sched); }
-    sched(); OverviewPage.enter();
+    if (!wired) { wired = true; domain.onChange(sched); }
+    sched(); domain.loaded && domain.loaded();
   }
-  Object.assign(Data, { load, flush, pending });
+  Object.assign(Data, { load, flush, pending, bind: d => { domain = { ...domain, ...d }; wired = false; } });
 })();

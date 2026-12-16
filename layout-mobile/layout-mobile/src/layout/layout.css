@@ -1,7 +1,4 @@
-/* src/layout/layout.css — app shell: bezel, panel, page container (shared) */
-/* layout/layout.css */
-/* LAYOUT: shared base for mobile and desktop (colors, reset, panel look).
-   Bezel size and panel curve live in layout.mobile.css / layout.desktop.css (--bezel-size, --panel-radius). */
+/* src/layout/layout.css — design tokens + reset. No layout: every screen of the new UI brings its own. */
 :root {
   /* THE PALETTE: the only neutral colours in the app. Everything else is one of these, or one of them at lower opacity. */
   --c-void: #000000;       /* Void: main background */
@@ -14,29 +11,14 @@
   --c-white: #F2F2F2;      /* White: primary text (a touch off pure white on purpose) */
   --muted: rgb(200 200 200/.7);   /* Silver, third tier (labels, captions) */
   --dim: rgb(200 200 200/.45);    /* Silver, faint (placeholders, empty icons) */
-  --up: #5fd38d; --dn: #e24b4a;   /* gain / loss: one place, every page and modal sees them */
-  --bezel: var(--c-void);
-  --panel: var(--c-void);
-  --panel-edge: var(--c-iron);
+  --up: #5fd38d; --dn: #e24b4a;   /* gain / loss */
   --fg: var(--c-white);
+  /* shell tokens: used by the login overlay (data/auth.css) */
+  --bezel: var(--c-void); --panel: var(--c-void); --panel-edge: var(--c-iron);
+  --bezel-size: 6px; --panel-radius: 16px;
   color-scheme: dark;
 }
-
 * { box-sizing: border-box; }
-
-html, body {
-  height: 100%;
-  margin: 0;
-  background: var(--bezel);
-}
-
-.panel {
-  height: 100%;
-  background: var(--panel);
-  border:1px solid var(--panel-edge);
-  border-radius:var(--panel-radius);
-  overflow: auto;
-}
-/* no visible scrollbars anywhere; scrolling itself still works */
+html, body { height: 100%; margin: 0; background: var(--c-void); color: var(--fg); font-family: var(--font); -webkit-text-size-adjust: 100%; }
 *{scrollbar-width:none}
 *::-webkit-scrollbar{display:none}
