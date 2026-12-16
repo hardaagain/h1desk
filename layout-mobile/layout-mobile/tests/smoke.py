@@ -19,7 +19,7 @@ async def main():
             assert await pg.locator('.panel > .pg:not([hidden])').count() == 1 and await pg.locator('.pg-ghost').count() == 0, f'page {i}'
         await tiles.nth(1).click(); await pg.wait_for_timeout(900)
         for res, rr, sym in [('profit', '2', 'NQ'), ('loss', '2', 'GC')]:   # journal -> add trade (with an image) -> ports
-            await pg.locator('#j-tg').click(); await pg.wait_for_timeout(800)
+            await pg.locator('.tg[data-page=pg-journal] .tg-add .nb-tile').click(); await pg.wait_for_timeout(800)
             if res == 'profit': await pg.set_input_files('#jm-f', [str(PNG)]); assert await pg.locator('#jm-ig img').count() == 1
             await pg.locator(f'button[data-sy="{sym}"]').click(); await pg.locator(f'button[data-r="{res}"]').click()
             await pg.locator('#jm-rr').fill(rr); await pg.locator('button[data-s]').click(); await pg.wait_for_timeout(1200)

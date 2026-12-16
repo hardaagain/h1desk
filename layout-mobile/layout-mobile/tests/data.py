@@ -49,7 +49,7 @@ async def main():
         uidv = d['s']['user']['id']
         tiles = pg.locator('#nav .nb-tile')
         async def add_trade(img, res='profit', sym='NQ'):
-            await pg.locator('#j-tg').click(); await pg.wait_for_timeout(800)
+            await pg.locator('.tg[data-page=pg-journal] .tg-add .nb-tile').click(); await pg.wait_for_timeout(800)
             if img: await pg.set_input_files('#jm-f', [str(PNG)])
             await pg.locator(f'button[data-sy="{sym}"]').click(); await pg.locator(f'button[data-r="{res}"]').click()
             await pg.locator('#jm-rr').fill('2'); await pg.locator('button[data-s]').click(); await pg.wait_for_timeout(300)
@@ -59,7 +59,7 @@ async def main():
         assert len(tr) == 1 and tr[0]['sym'] == 'NQ' and tr[0]['result'] == 'profit' and tr[0]['rr'] == 2, tr
         assert len(tr[0]['imgs']) == 1 and tr[0]['imgs'][0]['path'].startswith(uidv + '/') and tr[0]['imgs'][0]['path'] in d['f'], 'image uploaded under the user folder'
         await tiles.nth(2).click(); await pg.wait_for_timeout(900)
-        await pg.click('#pb-add'); await pg.wait_for_timeout(700); await pg.fill('#pm-n', 'My model'); await pg.fill('#pm-d', 'desc'); await pg.click('.pm-root .pri'); await pg.wait_for_timeout(2200)
+        await pg.click('.tg[data-page=pg-playbook] .tg-add .nb-tile'); await pg.wait_for_timeout(700); await pg.fill('#pm-n', 'My model'); await pg.fill('#pm-d', 'desc'); await pg.click('.pm-root .pri'); await pg.wait_for_timeout(2200)
         items = (await db())['t']['playbook_items']; assert len(items) == 1 and items[0]['name'] == 'My model' and items[0]['type'] == 'model', items
         # 2. reload: session restored, data comes back, nothing is re-written
         n0 = (await db())['n']['upsert']
@@ -81,13 +81,13 @@ async def main():
         await pg.wait_for_timeout(5500); quiet[0] = False
         assert not await pg.locator('#data-banner').is_visible() and len((await db())['t']['trades']) == 1, 'retry succeeded'
         # 4b. dreams: create one, allocate a profit trade to it (dream is written before the trade that points to it), delete the dream -> the link is cleared
-        await tiles.nth(0).click(); await pg.wait_for_timeout(800); await pg.locator('.ov-tbn[data-t=dreams]').click(); await pg.wait_for_timeout(500)
-        await pg.locator('#ov-add').click(); await pg.wait_for_timeout(700); await pg.fill('#dr-n', 'Car'); await pg.fill('#dr-t', '1000')
+        await tiles.nth(0).click(); await pg.wait_for_timeout(800); await pg.locator('.tg[data-page=pg-overview] .tg-tabs .nb-tile').nth(1).click(); await pg.wait_for_timeout(500)
+        await pg.locator('.tg[data-page=pg-overview] .tg-add .nb-tile').click(); await pg.wait_for_timeout(700); await pg.fill('#dr-n', 'Car'); await pg.fill('#dr-t', '1000')
         await pg.locator('.jm-root.open [data-s]').click(); await pg.wait_for_timeout(2200)
         d = await db(); dr = d['t']['dreams']
         assert len(dr) == 1 and dr[0]['name'] == 'Car' and dr[0]['target'] == 1000 and dr[0]['currency'] == 'usd' and dr[0]['user_id'] == uidv, dr
         await tiles.nth(1).click(); await pg.wait_for_timeout(900)
-        await pg.locator('#j-tg').click(); await pg.wait_for_timeout(800)
+        await pg.locator('.tg[data-page=pg-journal] .tg-add .nb-tile').click(); await pg.wait_for_timeout(800)
         await pg.locator('button[data-sy="GC"]').click(); await pg.locator('button[data-r="profit"]').click(); await pg.locator('#jm-pl').fill('250')
         await pg.locator('button[data-gl]:not([data-gl=""])').click(); await pg.locator('.jm-root.open [data-s]').click(); await pg.wait_for_timeout(2200)
         tr = (await db())['t']['trades']; gc = [t for t in tr if t['pnl'] == 250]

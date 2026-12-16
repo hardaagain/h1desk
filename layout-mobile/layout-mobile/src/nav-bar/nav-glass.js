@@ -13,12 +13,13 @@
   if (!host || !nb || !sb) return;
   const root = document.documentElement, $ = s => host.querySelector(s), MT = 5;   // MT = most tiles on one surface (action bars)
   // surfaces: bars (f=-.8, arc; first two have a pill), then toasts (f=1, capsule)
-  const bars = [{ el: nb, wrap: navW, pill: nb.querySelector('.nb-ind') }, { el: sb, wrap: setW, pill: sb.querySelector('.nb-ind') },
+  const bars = [{ el: nb, wraps: [navW], pill: nb.querySelector('.nb-ind') }, { el: sb, wraps: [setW], pill: sb.querySelector('.nb-ind') },
+    ...(window.TabGlass ? TabGlass.surfaces() : []),                     // floating glass tab bars (tab-glass.js): {el, wraps, pill}
     ...['.nb.jact', '.nb.pjact', '.nb.dract'].map($).filter(Boolean).map(el => ({ el }))];
   const toasts = ['j-ts', 'pb-ts', 'dr-ts'].map(id => document.getElementById(id)).filter(Boolean).map(el => ({ el, toast: true }));
   const S = [...bars, ...toasts], NS = S.length;
   S.forEach(s => s.tiles = s.toast ? [] : [...s.el.querySelectorAll('.nb-tile')].slice(0, MT));
-  const pN = bars[0].pill, pS = bars[1].pill, VEIL = .28, VEIL_T = .5, STRIP = 220, cs = getComputedStyle;
+  const VEIL = .28, VEIL_T = .5, cs = getComputedStyle;
 
   const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   const FS = `
@@ -97,7 +98,8 @@ void main(){
   const c = document.createElement('canvas'); c.id = 'ng-gl'; c.setAttribute('aria-hidden', 'true');
   const fr = S.map(s => { const e = document.createElement('i'); e.className = 'ng-frost' + (s.toast ? ' t' : ''); e.setAttribute('aria-hidden', 'true'); return e; });
   const ft = Object.assign(document.createElement('i'), { className: 'ng-frost t' }); ft.setAttribute('aria-hidden', 'true');   // frost behind the liquid toast body
-  let gl, U = {}, dpr = 1, q = 1, raf = 0, last = 0, g = 0, idle = 0, sig = '', live = false;
+  let gl, U = {}, dpr = 1, q = 1, raf = 0, last = 0, idle = 0, sig = '', live = false;
+  const gs = [];                                                       // drag-lens amount per surface
   const TL = new Float32Array(MT * 4);
 
   function setup() {
@@ -120,7 +122,7 @@ void main(){
   // canvas = a full-width strip at the bottom of the screen (bars, action bars and toasts all live there). Runs on resize only.
   function layout() {
     dpr = Math.min(devicePixelRatio || 1, 2);
-    const h = host.getBoundingClientRect(), W = innerWidth, H = Math.min(innerHeight, STRIP), T = innerHeight - H;
+    const h = host.getBoundingClientRect(), W = innerWidth, H = innerHeight, T = 0;
     c.style.left = -h.left + 'px'; c.style.top = T - h.top + 'px'; c.style.width = W + 'px'; c.style.height = H + 'px';
     c.width = Math.max(1, Math.round(W * dpr)); c.height = Math.max(1, Math.round(H * dpr));
     q = nb.offsetHeight * dpr / 186;                                     // recipe unit: the bar is 186 units tall
@@ -128,18 +130,18 @@ void main(){
     sig = '';
   }
 
-  const vis = s => { const E = cs(s.el), A = s.wrap && cs(s.wrap); return E.visibility === 'hidden' || (A && A.visibility === 'hidden') ? 0 : (+E.opacity) * (A ? +A.opacity : 1) };
+  const vis = s => { let v = 1; for (const e of [s.el, ...(s.wraps || [])]) { const k = cs(e); if (k.visibility === 'hidden') return 0; v *= +k.opacity } return v };
   function draw(dt) {
     // reads first, writes after
     const o = c.getBoundingClientRect(), h = host.getBoundingClientRect();
-    const R = S.map(s => s.el.getBoundingClientRect()), V = S.map(vis), poS = +cs(pS).opacity, target = nb.classList.contains('dragging') ? 1 : 0;
+    const R = S.map(s => s.el.getBoundingClientRect()), V = S.map(vis), PO = S.map(s => s.pill ? +cs(s.pill).opacity : 0), target = S.map(s => s.el.classList.contains('dragging') ? 1 : 0);
     const bx = r => [(r.left - o.left + r.width / 2) * dpr, (r.top - o.top + r.height / 2) * dpr, r.width / 2 * dpr, r.height / 2 * dpr];
-    g += (target - g) * Math.min(1, dt * 14); if (Math.abs(target - g) < .01) g = target;
-    const B = R.map(bx), PL = [pN, pS].map(e => bx(e.getBoundingClientRect())), T = S.map((s, i) => V[i] > .003 ? s.tiles.map(t => bx(t.getBoundingClientRect())) : []);
+    let lens = false; S.forEach((_, i) => { gs[i] = gs[i] || 0; gs[i] += (target[i] - gs[i]) * Math.min(1, dt * 14); if (Math.abs(target[i] - gs[i]) < .01) gs[i] = target[i]; if (gs[i] !== target[i]) lens = true });
+    const B = R.map(bx), PL = S.map(s => s.pill ? bx(s.pill.getBoundingClientRect()) : [0, 0, 0, 0]), T = S.map((s, i) => V[i] > .003 ? s.tiles.map(t => bx(t.getBoundingClientRect())) : []);
     const Q = window.ToastLiquid, ton = Q && Q.on && Q.hx > .5 ? 1 : 0, TQ = ton ? bx({ left: Q.x - Q.hx, top: Q.y - Q.hy, width: Q.hx * 2, height: Q.hy * 2 }) : [0, 0, 0, 0], lem = ton ? Q.lem * dpr : 0;   // liquid toast (toast.js)
-    const sg = [B, PL, T, V, poS, g, TQ, ton, lem].flat(3).map(v => Math.round(v * 20)).join();
+    const sg = [B, PL, T, V, PO, [...gs], TQ, ton, lem].flat(3).map(v => Math.round(v * 20)).join();
     const moved = sg !== sig; sig = sg;
-    if (!moved) return g !== target;
+    if (!moved) return lens;
     gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
     S.forEach((s, i) => {
       if (V[i] <= .003) return;
@@ -149,7 +151,7 @@ void main(){
       gl.scissor(x0, c.height - y1, x1 - x0, y1 - y0);                    // only this surface's box (+ shadow reach) is shaded
       TL.fill(0); T[i].forEach((t, j) => TL.set(t, j * 4));
       gl.uniform4f(U.b, ...b); gl.uniform1f(U.f, s.toast ? 1 : -.8); gl.uniform1f(U.v, s.toast ? VEIL_T : VEIL); gl.uniform1f(U.vis, V[i]);
-      gl.uniform4f(U.pill, ...(i < 2 ? PL[i] : [0, 0, 0, 0])); gl.uniform1f(U.po, i === 0 ? 1 : i === 1 ? poS : 0); gl.uniform1f(U.g, i === 0 ? g : 0);
+      gl.uniform4f(U.pill, ...PL[i]); gl.uniform1f(U.po, PO[i]); gl.uniform1f(U.g, gs[i]);
       gl.uniform1f(U.nt, T[i].length); gl.uniform4fv(U.tl, TL);
       gl.uniform4f(U.tq, ...TQ); gl.uniform1f(U.lem, lem); gl.uniform1f(U.ton, i === 0 ? ton : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -175,9 +177,9 @@ void main(){
   c.addEventListener('webglcontextlost', e => { e.preventDefault(); off() });
   c.addEventListener('webglcontextrestored', () => { U = {}; if (setup()) on() });
   ['pointerdown', 'pointerup', 'pointercancel', 'click', 'keydown'].forEach(ev => host.addEventListener(ev, kick, true));
-  ['transitionrun', 'transitionend'].forEach(ev => document.addEventListener(ev, e => { if (e.target.closest && e.target.closest('.nav-host,.jt,.pb-ts')) kick() }, true));
+  ['transitionrun', 'transitionend'].forEach(ev => document.addEventListener(ev, e => { if (e.target.closest && e.target.closest('.nav-host,.tab-host,.jt,.pb-ts')) kick() }, true));
   const mo = new MutationObserver(kick), opt = { attributes: true, subtree: true, attributeFilter: ['style', 'class', 'aria-current'] };
-  S.forEach(s => mo.observe(s.el, opt)); mo.observe(setW, { attributes: true, attributeFilter: ['class'] }); mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  S.forEach(s => { mo.observe(s.el, opt); (s.wraps || []).forEach(w => mo.observe(w, { attributes: true, attributeFilter: ['class', 'style'] })) }); mo.observe(setW, { attributes: true, attributeFilter: ['class'] }); mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   const re = () => { if (live) { layout(); kick() } };
   new ResizeObserver(re).observe(navW); new ResizeObserver(re).observe(setW); addEventListener('resize', re); addEventListener('orientationchange', re);
   on();
