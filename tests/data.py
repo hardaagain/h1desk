@@ -24,7 +24,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 390, 'height': 844})
         await ctx.route('**/vendor/supabase.js', lambda r: r.fulfill(body=MOCK, content_type='application/javascript'))
-        pg0 = await ctx.new_page(); await pg0.goto('about:blank'); await pg0.add_script_tag(path=str(R / 'src/data/vendor/supabase.js'))
+        pg0 = await ctx.new_page(); await pg0.goto('about:blank'); await pg0.add_script_tag(path=str(R / 'data/vendor/supabase.js'))
         api = await pg0.evaluate("""()=>{const c=supabase.createClient('https://x.supabase.co','k'),q=c.from('t'),s=c.storage.from('media');
           return {auth:['signUp','signInWithPassword','signOut','getSession','onAuthStateChange'].every(k=>typeof c.auth[k]==='function'),
                   query:typeof q.select().order==='function'&&typeof q.upsert==='function'&&typeof q.delete().in==='function',

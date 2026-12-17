@@ -1,4 +1,4 @@
-/* src/data/money.js — one place for money: currencies (usd, cent = US cent account "USC", idr), formatting, and USD-equivalent for the "All" views.
+/* data/money.js — one place for money: currencies (usd, cent = US cent account "USC", idr), formatting, and USD-equivalent for the "All" views.
    RATE is how much 1 unit is worth in USD. idr is a fixed approximation, edit it here. */
 (function () {
   const C = {

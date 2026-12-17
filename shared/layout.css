@@ -1,4 +1,4 @@
-/* src/layout/layout.css — design tokens + reset. No layout: every screen of the new UI brings its own. */
+/* shared/layout.css — design tokens + reset. No layout: every screen of the new UI brings its own. */
 :root {
   /* THE PALETTE: the only neutral colours in the app. Everything else is one of these, or one of them at lower opacity. */
   --c-void: #000000;       /* Void: main background */

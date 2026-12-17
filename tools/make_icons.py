@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""python3 tools/make_icons.py [icon.png]   ->   src/pwa/icons/*   (needs Pillow, run on your machine, then commit the output)
-icon.png: square, at least 512 px (1024 is best). --placeholder = draws a 2x2 grid instead. Overwrites src/pwa/icons/*.
+"""python3 tools/make_icons.py [icon.png]   ->   shared/pwa/icons/*   (needs Pillow, run on your machine, then commit the output)
+icon.png: square, at least 512 px (1024 is best). --placeholder = draws a 2x2 grid instead. Overwrites shared/pwa/icons/*.
 Makes: icon-192, icon-512 (Android), icon-maskable-192/512 (Android adaptive shape), apple-touch-icon (iPhone, 180), favicon-32."""
 import pathlib, sys
 from PIL import Image, ImageDraw
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / 'src' / 'pwa' / 'icons'
+OUT = pathlib.Path(__file__).resolve().parent.parent / 'shared' / 'pwa' / 'icons'
 
 def placeholder():
     S, g, m, r = 1024, 300, 112, 70

@@ -1,4 +1,4 @@
-/* src/data/auth.js — login gate (Supabase Auth, email + password): validation, friendly errors, show/hide password, session restore, Data.signOut() for the UI; fires window event "data:ready" (detail = user) after the data is loaded. Does nothing when Data.on is false. */
+/* data/auth.js — login gate (Supabase Auth, email + password): validation, friendly errors, show/hide password, session restore, Data.signOut() for the UI; fires window event "data:ready" (detail = user) after the data is loaded. Does nothing when Data.on is false. */
 (function () {
   if (!Data.on) return;
   const $ = id => document.getElementById(id);

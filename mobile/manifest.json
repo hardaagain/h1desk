@@ -1,0 +1,15 @@
+{
+ "template": "mobile/index.template.html",
+ "css": [
+  "shared/fonts.css",
+  "shared/layout.css",
+  "data/auth.css"
+ ],
+ "js": [
+  "data/uid.js",
+  "data/client.js",
+  "data/money.js",
+  "data/store.js",
+  "data/auth.js"
+ ]
+}

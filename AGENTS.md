@@ -5,21 +5,21 @@ The old DOM/CSS UI (Overview, Journal, Playbook, Analytics, Dreams, nav, toast, 
 ## Direction for the new UI (decided)
 - WebGL first, designed for it. Not "CSS first, glass added later": that is what caused the back-and-forth in the old UI.
 - DOM stays for text, inputs and accessibility; the glass is drawn by WebGL. Main path: HTML-in-Canvas (`<canvas content="drawable">`, `texElementSubImage2D`, `updateElementGeometry`), Chrome 157+ (owner uses Android Chrome). Plan the fallback (Safari / Firefox / older Chrome) before the first screen, not after.
-- Lessons from the old glass work (in `legacy`: `src/glass/`, `src/nav-bar/nav-glass.js`, `tab-glass.js`): upload only visible surfaces to the shader; paints only while something changes; shaders must stay light for software GL in tests; keep a per-feature opt-out URL flag.
+- Lessons from the old glass work (in the `legacy` tag, old paths: `layout-mobile/layout-mobile/src/glass/`, `src/nav-bar/nav-glass.js`, `tab-glass.js`): upload only visible surfaces to the shader; paints only while something changes; shaders must stay light for software GL in tests; keep a per-feature opt-out URL flag.
 
-## Layout
+## Layout (repo root)
 | path | what |
 |---|---|
-| `build.py`, `manifest.json` | `python3 build.py` -> `dist/index.html` (one static file) + PWA files. File order = `manifest.json`. `DIST_DIR=other` changes the output folder |
-| `src/index.template.html` | empty shell: `<div id="app">` + login overlay + injected css/js |
-| `src/layout/layout.css`, `fonts.css` | design tokens (palette below), reset; Geist font (inlined at build) |
-| `src/pwa/` | `manifest.webmanifest` + `icons/` (copied to `dist/`). `tools/make_icons.py`, `tools/darken_icons.py` rebuild the icons (default strength puts the icon background on Deep) |
-| `src/data/` | backend client + sync engine + login overlay (see below) |
+| `build.py` | `python3 build.py [layout]` (default `mobile`) -> `dist/index.html` (one static file) + PWA files. `DIST_DIR=other` changes the output folder. The files and their order come from `<layout>/manifest.json` |
+| `mobile/` | the mobile UI: `index.template.html` (empty shell: `<div id="app">` + login overlay + injected css/js) and `manifest.json` (template + css + js lists, paths from the repo root). A future `desktop/` goes next to it with its own two files and reuses `data/` and `shared/` |
+| `data/` | GLOBAL, shared by every layout: backend client, sync engine, login overlay (see below) |
 | `supabase/` | `schema.sql` + `migrations/` (run in the Supabase SQL editor). `.env.example` -> `.env` (URL + anon key; the build refuses a secret key) |
-| `vercel.json` | static deploy |
+| `shared/` | GLOBAL: `layout.css` (design tokens + reset), `fonts.css` + `fonts/` (Geist, inlined at build), `pwa/` (`manifest.webmanifest` + `icons/`, copied to `dist/`) |
+| `tools/` | `make_icons.py`, `darken_icons.py` rebuild `shared/pwa/icons` (default strength puts the icon background on Deep) |
 | `tests/` | `smoke.py` (empty app + tokens), `data.py` (sync engine vs mock backend, no UI), `pwa.py` (manifest, icons, font), `mock-supabase.js` |
+| `vercel.json` | static deploy: `python3 build.py`, output `dist`. Vercel's Root Directory = the repo root |
 
-## Data layer (`src/data/`)
+## Data layer (`data/`)
 - `client.js`: `Data.on` (Supabase configured) and `Db` (the client). Without Supabase there is no persistence.
 - `auth.js` + `auth.html/css`: login overlay (email + password), session restore, friendly errors. Locks `#app` (inert) until signed in. `Data.signOut()` for the UI's account screen. Fires window event `data:ready` (detail = user) after the first load.
 - `store.js`: sync engine. `Data.load(user)` is called by auth; every change is diffed against what was last written and only the difference goes out; images go to Storage (`media` bucket, first folder = user id).
@@ -41,6 +41,6 @@ The old DOM/CSS UI (Overview, Journal, Playbook, Analytics, Dreams, nav, toast, 
 Semantic colours stay outside the palette: `--up` / `--dn` (gain / loss), symbol badge colours. Use a token or a token at lower opacity; no new greys.
 
 ## Rules
-- Every file starts with a one-line comment saying what it is (`src/path — purpose`); keep the table above in sync when files move.
+- Every file starts with a one-line comment saying what it is (`path — purpose`); keep the table above in sync when files move.
 - Tests: `python3 tests/smoke.py`, `data.py`, `pwa.py` (needs `pip install playwright pillow` and `playwright install chromium`). New screens get their own test; fixed waits must not assume fast GL.
 - Never ship a secret Supabase key (the build refuses it). `.env` is git-ignored.

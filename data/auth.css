@@ -1,4 +1,4 @@
-/* src/data/auth.css — login screen, built from the app's own pieces: the bezel + panel frame, the modal's segmented control, inputs and pill buttons. Plus the sync banner. */
+/* data/auth.css — login screen, built from the app's own pieces: the bezel + panel frame, the modal's segmented control, inputs and pill buttons. Plus the sync banner. */
 #auth{position:fixed;left:0;right:0;top:0;height:var(--vh,100%);z-index:100;background:var(--bezel);color:var(--fg);font-family:var(--font);-webkit-text-size-adjust:100%;
   padding:max(var(--bezel-size),env(safe-area-inset-top)) max(var(--bezel-size),env(safe-area-inset-right)) max(var(--bezel-size),env(safe-area-inset-bottom)) max(var(--bezel-size),env(safe-area-inset-left))}
 #auth[hidden]{display:none}

@@ -1,4 +1,4 @@
-/* src/data/store.js — Supabase sync engine. Data.load(user) fills the app through the domain adapter, then every change is written behind the scenes: snapshot vs what was last written, only the difference goes out. Images go to Storage.
+/* data/store.js — Supabase sync engine. Data.load(user) fills the app through the domain adapter, then every change is written behind the scenes: snapshot vs what was last written, only the difference goes out. Images go to Storage.
    The UI plugs in with Data.bind({ snapshot(), hydrate(d), onChange(fn), loaded() }):
      snapshot() -> { albums, trades, items, dreams }  (trades/items/dreams carry imgs:[{src, tf?}]; src is a blob:/data: URL or a signed URL)
      hydrate({ albums, trades, items, dreams })        fills the app from the database (imgs already turned into signed URLs)

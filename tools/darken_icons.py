@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """python3 tools/darken_icons.py [strength]   (default 0.765 = icon background lands on Deep #080808, range 0..1)   needs Pillow
 Reads the original icons in tools/icons-original/, darkens the dark tones (background, rim, shading) and keeps the highlights
-(the white bars) untouched, writes the result to src/pwa/icons/. 0 = original, 1 = darkest. Re-run with another number to tune."""
+(the white bars) untouched, writes the result to shared/pwa/icons/. 0 = original, 1 = darkest. Re-run with another number to tune."""
 import pathlib, sys
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC, OUT = ROOT / 'tools' / 'icons-original', ROOT / 'src' / 'pwa' / 'icons'
+SRC, OUT = ROOT / 'tools' / 'icons-original', ROOT / 'shared' / 'pwa' / 'icons'
 s = float(sys.argv[1]) if sys.argv[1:] else 0.765
 assert 0 <= s <= 1, 'strength must be between 0 and 1'
 
