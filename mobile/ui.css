@@ -6,6 +6,9 @@ html, body { overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-
 .stage { position: absolute; left: var(--ox, 0px); top: var(--oy, 0px); width: 1449px; height: 2576px; transform: scale(var(--s, 1)); transform-origin: 0 0; font: 700 56px var(--font); color: var(--c-silver); -webkit-user-select: none; user-select: none; }
 .stage button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .stage button:focus-visible { outline: 5px solid var(--c-silver); border-radius: 999px; }
-/* WebGL off: flat palette surfaces, no fake glass */
-[data-glass=off] .stage::before { content: ""; position: absolute; left: 67px; top: 68px; width: 1315px; height: 2440px; border-radius: 123px; background: var(--c-deep); }
-[data-glass=off] .hm-bar, [data-glass=off] .hm-set, [data-glass=off] .au-seg, [data-glass=off] .au-back, [data-glass=off] .au-field input { background: var(--c-graphite); border-radius: 83px; }
+/* WebGL pending (first paint) or off: flat palette surfaces, no fake glass. While the session / data loads the flat skeleton = panel + top tabs + nav */
+[data-glass] .stage::before { content: ""; position: absolute; left: 67px; top: 68px; width: 1315px; height: 2440px; border-radius: 123px; background: var(--c-deep); }
+[data-glass] .hm-bar, [data-glass] .hm-set, [data-glass] .au-seg, [data-glass] .au-back, [data-glass] .au-field input { background: var(--c-graphite); border-radius: 83px; }
+html[data-glass]:has(#auth.au-load) #app { visibility: visible; }
+html[data-glass]:has(#auth.au-load) #app svg, html[data-glass]:has(#auth.au-load) .hm-set, html[data-glass]:has(#auth.au-load) #hm-toast { visibility: hidden; }
+html[data-glass]:has(#auth.au-load) #app button { color: transparent; }

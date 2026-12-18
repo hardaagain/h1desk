@@ -68,7 +68,7 @@
 
   f.addEventListener('submit', async e => {
     e.preventDefault(); if (busy) return;
-    const cur = (await Db.auth.getSession()).data.session; if (cur) return enter(cur.user);   // session already there (data load failed before): just retry
+    const cur = (await Db.auth.getSession()).data.session; if (cur) return enter(cur.user); if (ov.classList.contains('au-retry') && !email.value) return location.reload();   // session already there (data load failed before): just retry
     const bad = check(); if (bad) return fail(bad);
     mark(''); say(''); setBusy(true);
     const creds = { email: email.value.trim(), password: pass.value };
@@ -92,8 +92,12 @@
   Db.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') location.reload(); });
 
   set('in'); show(); ov.classList.add('au-load');                            // covered from the first paint; the form only shows when there is no session
-  Db.auth.getSession().then(({ data }) => {
+  const slow = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('The session check is taking too long.')), ms))]);
+  slow(Db.auth.getSession(), 10000).then(({ data }) => {
     if (data.session) return enter(data.session.user);
     ov.classList.remove('au-load'); if (matchMedia('(pointer: fine)').matches) email.focus();
+  }).catch(e => {                                                            // never sit on the loading screen forever
+    console.error(e); ov.classList.remove('au-load'); ov.classList.add('au-retry');
+    title.textContent = "Couldn't load"; sub.textContent = 'Check your connection.'; lbl.textContent = 'Try again'; say(friendly(e || {})[0], 'err');
   });
 })();

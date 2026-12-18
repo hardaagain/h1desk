@@ -14,7 +14,9 @@ Object.assign(Glass, (() => {
       if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o));
       gl.attachShader(pr, o);
     }
-    gl.linkProgram(pr); gl.useProgram(pr);
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(pr));
+    gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -43,6 +45,7 @@ Object.assign(Glass, (() => {
     gl.uniform1f(U.GI, g ? g.a : -1); gl.uniform1f(U.GJ, g ? g.b : -1); gl.uniform1f(U.K, g ? g.k : 0);
     gl.uniform4f(U.GB, j ? j.x : 0, j ? j.y : 0, j ? j.w : 0, j ? j.h : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const d = document.documentElement.dataset; if (d.glass === 'pending') requestAnimationFrame(() => { delete d.glass; });   // first glass frame is out: drop the flat skeleton
   }
   function frame(now) {
     raf = 0; const dt = Math.min((now - last) / 1000 || .016, .032); last = now;

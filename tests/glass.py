@@ -14,6 +14,7 @@ async def main():
             await pg.goto(URL + q); await pg.wait_for_timeout(800); return pg
         pg = await page()
         assert await pg.evaluate('Glass.on()'), 'WebGL engine is running'
+        await pg.wait_for_function("!document.documentElement.dataset.glass", timeout=15000)   # flat skeleton is dropped after the first glass frame
         bb = await pg.locator('#hm-nav').bounding_box()
         await pg.touchscreen.tap(bb['x'] + bb['width'] * .625, bb['y'] + bb['height'] / 2); 
         assert await pg.get_attribute('#hm-nav button:nth-child(3)', 'aria-pressed') == 'true', 'nav tap picks page 3'
