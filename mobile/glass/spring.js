@@ -9,7 +9,7 @@ window.Spring = (() => {
     split: { k: 200, c: 16, m: 1 },                  // neck snaps
     wob:   { k: 170, c: 9,  m: 1 },                  // neck wobble
     slide: { k: 260, c: 30, m: 1 },                  // toast moves to another item
-    pop:   { k: 380, c: 16, m: 1 }                   // icon fill: small bounce
+    fill:  { k: 150, c: 19, m: 1 }                   // icon fill rising
   };
   const make = (preset, x = 0) => ({ x, v: 0, t: x, ...PRESET[preset] });
   const step = (s, dt) => {
