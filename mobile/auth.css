@@ -1,0 +1,35 @@
+/* mobile/auth.css — login overlay skin in design px (glass drawn by screens/auth.js). The logic and the element ids live in data/auth.js: keep every id and the classes bad / shake / au-busy / au-load / au-retry. Also the sync banner. */
+#auth { position: fixed; inset: 0 !important; z-index: 100; color: var(--fg); }
+#auth[hidden] { display: none; }
+#auth.au-load .stage { display: none; }                 /* loading = plain black until the session is known */
+#auth .au-back, #auth .au-eye { color: rgb(200 200 200/.3); }   /* Silver 30%: inactive */
+.au-back { position: absolute; left: 107px; top: 108px; width: 166px; height: 166px; touch-action: none; }
+.au-back svg { width: 166px; height: 166px; }
+.au-title { position: absolute; left: 0; top: 715px; width: 1449px; margin: 0; text-align: center; text-transform: uppercase; font-size: 104px; line-height: 130px; font-weight: 700; }
+.au-sub { position: absolute; width: 1px; height: 1px; overflow: hidden; margin: 0; }
+.au-fields { position: absolute; left: 0; top: 0; width: 1449px; height: 0; }
+.au-field { position: absolute; left: 336px; width: 777px; height: 187px; }
+.au-field label { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+.au-pw { position: relative; }
+.au-field input { box-sizing: border-box; width: 777px; height: 187px; padding: 0 52px; border: 0; background: none; border-radius: 66px; color: var(--c-silver); font: 500 68px var(--font); caret-color: var(--c-silver); outline: 0; -webkit-appearance: none; appearance: none; }
+.au-pw input { padding-right: 150px; }
+.au-field input::placeholder { color: rgb(200 200 200/.3); }
+.au-field input:-webkit-autofill { -webkit-text-fill-color: var(--c-silver); transition: background-color 99999s; }
+.au-field.bad input { color: #ff6f6d; }
+.au-eye { position: absolute; right: 24px; top: 0; width: 120px; height: 187px; display: grid; place-items: center; }
+.au-eye svg { width: 64px; height: 64px; } .au-e2 { display: none; }
+.au-eye[aria-pressed=true] .au-e1 { display: none; } .au-eye[aria-pressed=true] .au-e2 { display: inline; }
+.au-seg { position: absolute; left: 369px; top: 1456px; width: 711px; height: 167px; display: flex; touch-action: none; }
+.au-seg button { flex: 1; }
+.au-msg { position: absolute; left: 236px; top: 1690px; width: 977px; margin: 0; text-align: center; font: 500 48px/64px var(--font); color: var(--muted); }
+.au-msg.err { color: #ff6f6d; } .au-msg.ok { color: #7ee2a8; }
+/* the main action is the active segment (tap it) or Enter; this submit button stays only for keyboards and screen readers */
+.au-go { position: absolute; left: 0; top: 0; width: 4px; height: 4px; overflow: hidden; opacity: 0; }
+.au-out { display: none; position: absolute; left: 369px; top: 1780px; width: 711px; height: 120px; font-weight: 500; font-size: 48px; color: var(--muted); }
+/* load failed: the segmented pill becomes the "Try again" button */
+#auth.au-retry .au-fields, #auth.au-retry .au-seg, #auth.au-retry .au-back { display: none; }
+#auth.au-retry .au-go { left: 369px; top: 1456px; width: 711px; height: 167px; opacity: 1; font-size: 56px; }
+#auth.au-retry .au-out { display: block; }
+#auth.au-busy .au-lbl { opacity: .55; }
+#data-banner { position: fixed; z-index: 90; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 50%; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 8px 14px; border-radius: 999px; background: rgb(24 24 24/.96); border: 1px solid rgb(48 48 48); color: var(--fg); font: 13px/1.3 var(--font); text-align: center; }
+#data-banner[hidden] { display: none; }

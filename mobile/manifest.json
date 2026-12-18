@@ -3,13 +3,22 @@
  "css": [
   "shared/fonts.css",
   "shared/layout.css",
-  "data/auth.css"
+  "mobile/ui.css",
+  "mobile/screens/home.css",
+  "mobile/auth.css"
  ],
  "js": [
   "data/uid.js",
   "data/client.js",
   "data/money.js",
   "data/store.js",
-  "data/auth.js"
+  "data/auth.js",
+  "mobile/glass/spring.js",
+  "mobile/glass/shader.js",
+  "mobile/glass/engine.js",
+  "mobile/glass/slider.js",
+  "mobile/screens/home.js",
+  "mobile/screens/auth.js",
+  "mobile/main.js"
  ]
 }

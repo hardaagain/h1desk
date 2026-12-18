@@ -18,9 +18,9 @@
   function set(m) {
     mode = m; ov.dataset.mode = m;
     tin.setAttribute('aria-pressed', m === 'in'); tup.setAttribute('aria-pressed', m === 'up');
-    title.textContent = m === 'in' ? 'Welcome back' : 'Create account';
+    title.textContent = m === 'in' ? 'Welcome..' : 'Create account';
     sub.textContent = m === 'in' ? 'Sign in to your journal.' : 'Sign up with your email and a password.';
-    lbl.textContent = m === 'in' ? 'Sign in' : 'Create account'; pass.placeholder = m === 'in' ? 'Your password' : 'At least 6 characters';
+    lbl.textContent = m === 'in' ? 'Sign in' : 'Create account';
     pass.autocomplete = m === 'in' ? 'current-password' : 'new-password'; email.autocomplete = m === 'in' ? 'username' : 'email';
     mark(''); say(HINT[m]); fade(title); fade(sub);
   }

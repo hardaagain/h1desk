@@ -1,0 +1,10 @@
+/* mobile/screens/home.css — home screen layout in design px: top tabs, settings button, nav bar, toast. Glass itself is drawn by WebGL (home.js); this only places the DOM (icons, text, hit areas). */
+.hm-bar { position: absolute; display: flex; touch-action: none; }
+#hm-top { left: 369px; top: 108px; width: 711px; height: 166px; }
+#hm-nav { left: 214.5px; top: 2201px; width: 1020px; height: 267px; }
+.hm-bar button, .hm-set { flex: 1; display: flex; align-items: center; justify-content: center; gap: 15px; }
+#hm-top button { padding-left: 12px; text-transform: uppercase; }
+.hm-set { position: absolute; left: 1176px; top: 108px; width: 166px; height: 166px; flex: none; touch-action: none; }
+.hm-dot { width: 60px; height: 60px; border: 7px solid currentColor; border-radius: 50%; }   /* placeholder icon */
+.hm-sq { width: 134px; height: 134px; border: 20px solid currentColor; border-radius: 34px; }   /* placeholder icon (outer 34 - stroke 20 = inner 14) */
+#hm-toast { position: absolute; transform: translate(-50%, -50%); font-size: 42px; white-space: nowrap; pointer-events: none; opacity: 0; }

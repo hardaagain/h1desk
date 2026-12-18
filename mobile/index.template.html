@@ -17,8 +17,9 @@
 </style>
 </head>
 <body>
-  <div id="app"></div>                      <!-- the new UI mounts here -->
-  <!--@include data/auth.html-->
+  <canvas id="gl" aria-hidden="true"></canvas>   <!-- WebGL glass: drawn behind the DOM -->
+  <div id="app"></div>                      <!-- the screens mount here -->
+  <!--@include mobile/auth.html-->
 
   <!--@vendor-->
   <script>
