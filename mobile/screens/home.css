@@ -6,7 +6,5 @@
 #hm-top button { padding-left: 12px; text-transform: uppercase; }
 .hm-set { position: absolute; left: 1176px; top: 108px; width: 166px; height: 166px; flex: none; touch-action: none; }
 .hm-dot { width: 60px; height: 60px; border: 7px solid currentColor; border-radius: 50%; }   /* placeholder icon */
-#hm-nav button { flex-direction: column; gap: 14px; }
-.hm-ic { width: 88px; height: 88px; }
-#hm-nav span { font-size: 46px; font-weight: 600; line-height: 1; }
+.hm-ic { width: 100px; height: 100px; }
 #hm-toast { position: absolute; transform: translate(-50%, -50%); font-size: 42px; text-transform: uppercase; white-space: nowrap; pointer-events: none; opacity: 0; }

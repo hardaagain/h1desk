@@ -12,7 +12,7 @@ Screens.home = (() => {
   app.innerHTML = `<div class="stage hm">
   <div class="hm-bar" id="hm-top" role="group" aria-label="Tabs"><button type="button"><i class="hm-dot"></i>Empty</button><button type="button"><i class="hm-dot"></i>Empty</button></div>
   <button type="button" class="hm-set" id="hm-set" aria-label="Settings"><i class="hm-dot"></i></button>
-  <nav class="hm-bar" id="hm-nav" aria-label="Pages">${NAV.map(([n, svg]) => `<button type="button">${svg}<span>${n}</span></button>`).join('')}</nav>
+  <nav class="hm-bar" id="hm-nav" aria-label="Pages">${NAV.map(([n, svg]) => `<button type="button" aria-label="${n}">${svg}</button>`).join('')}</nav>
   <div id="hm-toast" role="status"></div></div>`;
   const $ = id => document.getElementById(id), topEl = $('hm-top'), navEl = $('hm-nav'), setEl = $('hm-set'), toast = $('hm-toast');
   const panes = [
@@ -32,7 +32,7 @@ Screens.home = (() => {
   const top = Slider({ el: topEl, n: 2, left: 369, x0: 550, step: 349 });
   const set = Press(setEl);
 
-  const tone = (els, sl, b) => els.forEach((el, i) => el.style.opacity = b + (1 - .5 * sl.lift.x - b) * Math.max(0, 1 - Math.abs(i - sl.pos.x)));   // b = opacity of an inactive item (nav has text, so it stays more readable)
+  const tone = (els, sl, b) => els.forEach((el, i) => el.style.opacity = b + (1 - .5 * sl.lift.x - b) * Math.max(0, 1 - Math.abs(i - sl.pos.x)));   // b = opacity of an inactive item
   function geo() {                                   // toast box while it rises out of the nav
     const e = Math.max(0, E.x), s = Math.min(e, 1.1), m = clamp(E.v * .03, -.1, .16);
     const w = (60 + (full - 60) * s) * (1 - m), h = (20 + 13 * s) * (1 + m), y = REST_Y - 110 * e;
@@ -64,7 +64,7 @@ Screens.home = (() => {
       Object.assign(l, { x: x0 + sl.pos.x * st, y, w: w + (id ? 40 : 43) * k, h: h + (id ? 40 : 18) * k, r: id ? r + 30 * k : h + 18 * k, l: k, t: .039 + .055 * k });
     }
     const P = set.lens(lenses[2], 1259, 191, 83);
-    tone([...topEl.children], top, .3); tone([...navEl.children], nav, .5); setEl.style.opacity = 1 - .5 * P;
+    tone([...topEl.children], top, .3); tone([...navEl.children], nav, .3); setEl.style.opacity = 1 - .5 * P;
     toast.style.opacity = clamp((g.e - .65) * 3, 0, 1); toast.style.left = tx.x + 'px'; toast.style.top = g.y + 'px';
     return !!busy;
   }
