@@ -18,7 +18,7 @@ async def main():
         await pg.touchscreen.tap(bb['x'] + bb['width'] * .625, bb['y'] + bb['height'] / 2); 
         assert await pg.get_attribute('#hm-nav button:nth-child(3)', 'aria-pressed') == 'true', 'nav tap picks page 3'
         await pg.wait_for_function("document.getElementById('hm-toast').textContent === 'Playbook'", timeout=10000)   # the toast starts once the indicator has settled
-        assert await pg.evaluate("document.querySelectorAll('#hm-morph path').length") == 6 and await pg.evaluate("document.querySelector('#hm-morph path').getAttribute('d').length") > 20, 'morph icon is drawn'
+        await pg.wait_for_function("parseFloat(document.querySelector('#hm-nav button:nth-child(3) svg').style.getPropertyValue('--f')) > .9", timeout=10000)   # the active icon turns solid
         await pg.close()
         pg = await page('?screen=auth')
         assert await pg.locator('#auth').is_visible() and await pg.evaluate("document.getElementById('app').inert"), 'login screen shows, home locked'

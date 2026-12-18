@@ -35,9 +35,8 @@ Everything is laid out in design px: a 1449 x 2576 box (`.stage`) that the engin
 | `glass/shader.js` | the one fragment shader: up to 6 panes + 3 lenses + one goo pair (smooth-min neck). Keep it light |
 | `glass/engine.js` | `Glass.init / fit / use(screen) / wake`; paints only while a screen's `tick()` returns true |
 | `glass/spring.js` | `Spring.make(preset)` / `Spring.step`: analytic springs (presets from the liquid-engine study) |
-| `glass/morph.js` | `Morph(svg, icons)`: one icon that morphs into another (strand sampling, `set(pos)` with a fractional index). Used by the nav indicator |
 | `glass/slider.js` | `Slider` (segmented control / nav indicator: lift, drag 1:1, snap) and `Press` (single button) |
-| `screens/home.js` + `home.css` | first screen: top tabs, settings, nav, liquid page-name toast. Primary nav (`NAV`, icon only, the name shows in the toast and in aria-label): Overview, Gallery, Playbook, Stats; icons are Lucide (ISC) inline SVG; top tabs and settings still have placeholder icons. The pages themselves are not built yet |
+| `screens/home.js` + `home.css` | first screen: top tabs, settings, nav, liquid page-name toast. Primary nav (`NAV`, icon only, the name shows in the toast and in aria-label): Overview, Gallery, Playbook, Stats; icons are Lucide (ISC) inline SVG, the active one turns from outline to solid (spring); top tabs and settings still have placeholder icons. The pages themselves are not built yet |
 | `screens/auth.js` + `mobile/auth.html/css` | login screen. Tap the active segment (or Enter) = submit |
 | `main.js` | boot. Dev flags: `?screen=auth` (login screen without Supabase), `?glass=off` |
 A screen = `{ panes, lenses, goo, tick(dt, now) }` (contract in `engine.js`). New screen: add its files to `manifest.json`, mount into `#app`, call `Glass.use(screen)`. Corners: inner radius = outer radius - gap (panel 123 = button 83 + gap 40). Text is DOM, never drawn in the shader.

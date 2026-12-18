@@ -6,6 +6,7 @@
 #hm-top button { padding-left: 12px; text-transform: uppercase; }
 .hm-set { position: absolute; left: 1176px; top: 108px; width: 166px; height: 166px; flex: none; touch-action: none; }
 .hm-dot { width: 60px; height: 60px; border: 7px solid currentColor; border-radius: 50%; }   /* placeholder icon */
-.hm-ic { width: 100px; height: 100px; }
+.hm-ic { width: 100px; height: 100px; --f: 0; stroke-width: calc(2.2 + .8 * var(--f)); }   /* --f 0..1 = outline .. solid, set by home.js */
+.hm-ic path[data-k=f] { fill: currentColor; fill-opacity: var(--f); }
+.hm-ic path[data-k=d] { stroke: color-mix(in srgb, currentColor calc((1 - var(--f)) * 100%), var(--c-slate)); }
 #hm-toast { position: absolute; transform: translate(-50%, -50%); font-size: 42px; text-transform: uppercase; white-space: nowrap; pointer-events: none; opacity: 0; }
-#hm-morph { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
