@@ -1,11 +1,12 @@
-/* mobile/screens/home.js — Screens.home: the first screen. Glass shell with placeholder icons: top tabs, settings button, nav bar with 4 pages, and the "PAGE #n" toast that grows out of the nav like liquid (neck snaps at gap 22, joins again under 18). Mounts into #app. Geometry is in design px (1449 x 2576), see AGENTS.md. */
+/* mobile/screens/home.js — Screens.home: the first screen. Glass shell with placeholder icons: top tabs, settings button, nav bar with 4 pages, and the page-name toast that grows out of the nav like liquid (neck snaps at gap 22, joins again under 18). Mounts into #app. Geometry is in design px (1449 x 2576), see AGENTS.md. */
 window.Screens = window.Screens || {};
 Screens.home = (() => {
+  const PAGES = ['Overview', 'Gallery', 'Playbook', 'Stats'];     // primary nav, in order
   const app = document.getElementById('app'), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   app.innerHTML = `<div class="stage hm">
   <div class="hm-bar" id="hm-top" role="group" aria-label="Tabs"><button type="button"><i class="hm-dot"></i>Empty</button><button type="button"><i class="hm-dot"></i>Empty</button></div>
   <button type="button" class="hm-set" id="hm-set" aria-label="Settings"><i class="hm-dot"></i></button>
-  <nav class="hm-bar" id="hm-nav" aria-label="Pages">${[1, 2, 3, 4].map(n => `<button type="button" aria-label="Page ${n}"><i class="hm-sq"></i></button>`).join('')}</nav>
+  <nav class="hm-bar" id="hm-nav" aria-label="Pages">${PAGES.map(n => `<button type="button" aria-label="${n}"><i class="hm-sq"></i></button>`).join('')}</nav>
   <div id="hm-toast" role="status"></div></div>`;
   const $ = id => document.getElementById(id), topEl = $('hm-top'), navEl = $('hm-nav'), setEl = $('hm-set'), toast = $('hm-toast');
   const panes = [
@@ -17,18 +18,18 @@ Screens.home = (() => {
   ];
   const lenses = [{ x: 0, y: 191, w: 167, h: 70, r: 70 }, { x: 0, y: 2334.5, w: 120.5, h: 120.5, r: 75 }, { x: 1259, y: 191, w: 83, h: 83, r: 83, a: 0 }];
   const goo = { a: 3, b: 4, k: 0 };
-  let pending = null, until = 0, connected = true, prevGap = null;
+  let full = 120, pending = null, until = 0, connected = true, prevGap = null;
   const SNAP = 22, CONN = 18, REST_Y = 2250;
   const E = Spring.make('open'), blend = Spring.make('merge', 1), wob = Spring.make('wob'), tx = Spring.make('slide', 342);
 
-  const nav = Slider({ el: navEl, n: 4, left: 214.5, x0: 342, step: 255, pick: (i, changed) => { if (changed) pending = i; } });
+  const nav = Slider({ el: navEl, n: PAGES.length, left: 214.5, x0: 342, step: 255, pick: (i, changed) => { if (changed) pending = i; } });
   const top = Slider({ el: topEl, n: 2, left: 369, x0: 550, step: 349 });
   const set = Press(setEl);
 
   const tone = (els, sl) => els.forEach((el, i) => el.style.opacity = .3 + (1 - .5 * sl.lift.x - .3) * Math.max(0, 1 - Math.abs(i - sl.pos.x)));
   function geo() {                                   // toast box while it rises out of the nav
     const e = Math.max(0, E.x), s = Math.min(e, 1.1), m = clamp(E.v * .03, -.1, .16);
-    const w = (60 + 60 * s) * (1 - m), h = (20 + 13 * s) * (1 + m), y = REST_Y - 110 * e;
+    const w = (60 + (full - 60) * s) * (1 - m), h = (20 + 13 * s) * (1 + m), y = REST_Y - 110 * e;
     return { e, y, w, h, gap: 2201 - (y + h) };
   }
   function tick(dt, now) {
@@ -38,7 +39,8 @@ Screens.home = (() => {
       busy = true;
       if (!nav.held && nav.lift.x < .2) {
         const x = 342 + 255 * pending; if (E.x < .05) { tx.x = x; tx.v = 0; } tx.t = x;
-        toast.textContent = 'PAGE #' + (pending + 1); Object.assign(E, Spring.PRESET.open, { t: 1 }); until = now + 1400; pending = null;
+        toast.textContent = PAGES[pending]; full = Math.max(120, toast.offsetWidth / 2 + 44);   // pill grows to fit the name
+        Object.assign(E, Spring.PRESET.open, { t: 1 }); until = now + 1400; pending = null;
       }
     } else if (E.t && now >= until) Object.assign(E, Spring.PRESET.close, { t: 0 });
     if (E.t && pending === null) busy = true;        // keep frames coming until the toast closes

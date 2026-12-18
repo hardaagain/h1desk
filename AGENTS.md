@@ -36,7 +36,7 @@ Everything is laid out in design px: a 1449 x 2576 box (`.stage`) that the engin
 | `glass/engine.js` | `Glass.init / fit / use(screen) / wake`; paints only while a screen's `tick()` returns true |
 | `glass/spring.js` | `Spring.make(preset)` / `Spring.step`: analytic springs (presets from the liquid-engine study) |
 | `glass/slider.js` | `Slider` (segmented control / nav indicator: lift, drag 1:1, snap) and `Press` (single button) |
-| `screens/home.js` + `home.css` | first screen: top tabs, settings, nav, liquid "PAGE #n" toast. Placeholder icons |
+| `screens/home.js` + `home.css` | first screen: top tabs, settings, nav, liquid page-name toast. Placeholder icons. Primary nav pages (`PAGES`): Overview, Gallery, Playbook, Stats. The pages themselves are not built yet |
 | `screens/auth.js` + `mobile/auth.html/css` | login screen. Tap the active segment (or Enter) = submit |
 | `main.js` | boot. Dev flags: `?screen=auth` (login screen without Supabase), `?glass=off` |
 A screen = `{ panes, lenses, goo, tick(dt, now) }` (contract in `engine.js`). New screen: add its files to `manifest.json`, mount into `#app`, call `Glass.use(screen)`. Corners: inner radius = outer radius - gap (panel 123 = button 83 + gap 40). Text is DOM, never drawn in the shader.

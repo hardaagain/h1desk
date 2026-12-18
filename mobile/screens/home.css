@@ -7,4 +7,4 @@
 .hm-set { position: absolute; left: 1176px; top: 108px; width: 166px; height: 166px; flex: none; touch-action: none; }
 .hm-dot { width: 60px; height: 60px; border: 7px solid currentColor; border-radius: 50%; }   /* placeholder icon */
 .hm-sq { width: 134px; height: 134px; border: 20px solid currentColor; border-radius: 34px; }   /* placeholder icon (outer 34 - stroke 20 = inner 14) */
-#hm-toast { position: absolute; transform: translate(-50%, -50%); font-size: 42px; white-space: nowrap; pointer-events: none; opacity: 0; }
+#hm-toast { position: absolute; transform: translate(-50%, -50%); font-size: 42px; text-transform: uppercase; white-space: nowrap; pointer-events: none; opacity: 0; }

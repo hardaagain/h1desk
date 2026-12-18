@@ -17,7 +17,7 @@ async def main():
         bb = await pg.locator('#hm-nav').bounding_box()
         await pg.touchscreen.tap(bb['x'] + bb['width'] * .625, bb['y'] + bb['height'] / 2); 
         assert await pg.get_attribute('#hm-nav button:nth-child(3)', 'aria-pressed') == 'true', 'nav tap picks page 3'
-        await pg.wait_for_function("document.getElementById('hm-toast').textContent === 'PAGE #3'", timeout=10000)   # the toast starts once the indicator has settled
+        await pg.wait_for_function("document.getElementById('hm-toast').textContent === 'Playbook'", timeout=10000)   # the toast starts once the indicator has settled
         await pg.close()
         pg = await page('?screen=auth')
         assert await pg.locator('#auth').is_visible() and await pg.evaluate("document.getElementById('app').inert"), 'login screen shows, home locked'
