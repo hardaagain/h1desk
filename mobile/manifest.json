@@ -17,6 +17,7 @@
   "mobile/glass/shader.js",
   "mobile/glass/engine.js",
   "mobile/glass/slider.js",
+  "mobile/glass/morph.js",
   "mobile/screens/home.js",
   "mobile/screens/auth.js",
   "mobile/main.js"

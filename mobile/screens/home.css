@@ -8,3 +8,4 @@
 .hm-dot { width: 60px; height: 60px; border: 7px solid currentColor; border-radius: 50%; }   /* placeholder icon */
 .hm-ic { width: 100px; height: 100px; }
 #hm-toast { position: absolute; transform: translate(-50%, -50%); font-size: 42px; text-transform: uppercase; white-space: nowrap; pointer-events: none; opacity: 0; }
+#hm-morph { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
