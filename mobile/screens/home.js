@@ -1,12 +1,18 @@
 /* mobile/screens/home.js — Screens.home: the first screen. Glass shell with placeholder icons: top tabs, settings button, nav bar with 4 pages, and the page-name toast that grows out of the nav like liquid (neck snaps at gap 22, joins again under 18). Mounts into #app. Geometry is in design px (1449 x 2576), see AGENTS.md. */
 window.Screens = window.Screens || {};
 Screens.home = (() => {
-  const PAGES = ['Overview', 'Gallery', 'Playbook', 'Stats'];     // primary nav, in order
+  const ic = d => `<svg class="hm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;   // icons: Lucide (ISC), drawn on a 24 grid
+  const NAV = [                                                    // primary nav, in order
+    ['Overview', ic('<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>')],
+    ['Gallery', ic('<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>')],
+    ['Playbook', ic('<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>')],
+    ['Stats', ic('<path d="M12 16v5M16 14v7M20 10v11M4 18v3M8 14v7"/><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"/>')]
+  ], PAGES = NAV.map(n => n[0]);
   const app = document.getElementById('app'), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   app.innerHTML = `<div class="stage hm">
   <div class="hm-bar" id="hm-top" role="group" aria-label="Tabs"><button type="button"><i class="hm-dot"></i>Empty</button><button type="button"><i class="hm-dot"></i>Empty</button></div>
   <button type="button" class="hm-set" id="hm-set" aria-label="Settings"><i class="hm-dot"></i></button>
-  <nav class="hm-bar" id="hm-nav" aria-label="Pages">${PAGES.map(n => `<button type="button" aria-label="${n}"><i class="hm-sq"></i></button>`).join('')}</nav>
+  <nav class="hm-bar" id="hm-nav" aria-label="Pages">${NAV.map(([n, svg]) => `<button type="button">${svg}<span>${n}</span></button>`).join('')}</nav>
   <div id="hm-toast" role="status"></div></div>`;
   const $ = id => document.getElementById(id), topEl = $('hm-top'), navEl = $('hm-nav'), setEl = $('hm-set'), toast = $('hm-toast');
   const panes = [
@@ -26,7 +32,7 @@ Screens.home = (() => {
   const top = Slider({ el: topEl, n: 2, left: 369, x0: 550, step: 349 });
   const set = Press(setEl);
 
-  const tone = (els, sl) => els.forEach((el, i) => el.style.opacity = .3 + (1 - .5 * sl.lift.x - .3) * Math.max(0, 1 - Math.abs(i - sl.pos.x)));
+  const tone = (els, sl, b) => els.forEach((el, i) => el.style.opacity = b + (1 - .5 * sl.lift.x - b) * Math.max(0, 1 - Math.abs(i - sl.pos.x)));   // b = opacity of an inactive item (nav has text, so it stays more readable)
   function geo() {                                   // toast box while it rises out of the nav
     const e = Math.max(0, E.x), s = Math.min(e, 1.1), m = clamp(E.v * .03, -.1, .16);
     const w = (60 + (full - 60) * s) * (1 - m), h = (20 + 13 * s) * (1 + m), y = REST_Y - 110 * e;
@@ -58,7 +64,7 @@ Screens.home = (() => {
       Object.assign(l, { x: x0 + sl.pos.x * st, y, w: w + (id ? 40 : 43) * k, h: h + (id ? 40 : 18) * k, r: id ? r + 30 * k : h + 18 * k, l: k, t: .039 + .055 * k });
     }
     const P = set.lens(lenses[2], 1259, 191, 83);
-    tone([...topEl.children], top); tone([...navEl.children], nav); setEl.style.opacity = 1 - .5 * P;
+    tone([...topEl.children], top, .3); tone([...navEl.children], nav, .5); setEl.style.opacity = 1 - .5 * P;
     toast.style.opacity = clamp((g.e - .65) * 3, 0, 1); toast.style.left = tx.x + 'px'; toast.style.top = g.y + 'px';
     return !!busy;
   }
