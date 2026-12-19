@@ -10,7 +10,7 @@ Screens.home = (() => {
     ['Stats', [['m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15', ''], ['M12 16v5', ''], ['M16 14v7', ''], ['M20 10v11', ''], ['M4 18v3', ''], ['M8 14v7', '']]]
   ], PAGES = NAV.map(n => n[0]);
   const sw = x => x[2] ? ` stroke-width="${x[2]}"` : '', of = (d, k) => d.filter(x => x[1] === k);
-  const icon = (d, i) => `<svg class="hm-ic" ${SVG}><defs><clipPath id="cp${i}"><rect x="-2" y="24" width="28" height="30"/></clipPath></defs>${d.map(x => `<path d="${x[0]}"${sw(x)}/>`).join('')}<g clip-path="url(#cp${i})">${of(d, 'f').map(x => `<path d="${x[0]}" fill="currentColor"/>`).join('')}${of(d, 'd').map(x => `<path d="${x[0]}"${sw(x)} style="stroke:var(--c-slate)"/>`).join('')}${of(d, '').map(x => `<path d="${x[0]}" stroke-width="3.6"/>`).join('')}</g></svg>`;   // outline always; the clipped group on top is the "active" look
+  const icon = (d, i) => `<svg class="hm-ic" ${SVG}><defs><clipPath id="cp${i}"><rect x="-2" y="24" width="28" height="30"/></clipPath></defs>${d.map(x => `<path d="${x[0]}"${sw(x)}/>`).join('')}<g clip-path="url(#cp${i})">${of(d, 'f').map(x => `<path d="${x[0]}" fill="currentColor"/>`).join('')}${of(d, 'd').map(x => `<path d="${x[0]}"${sw(x)} style="stroke:var(--c-slate)"/>`).join('')}${of(d, '').map(x => `<path d="${x[0]}" stroke-width="2.8"/>`).join('')}</g></svg>`;   // outline always; the clipped group on top is the "active" look
   const app = document.getElementById('app'), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   app.innerHTML = `<div class="stage hm">
   <div class="hm-bar" id="hm-top" role="group" aria-label="Tabs"><button type="button"><i class="hm-dot"></i>Empty</button><button type="button"><i class="hm-dot"></i>Empty</button></div>
