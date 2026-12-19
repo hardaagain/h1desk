@@ -10,18 +10,19 @@ Screens.home = (() => {
     ['Stats', [['m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15', ''], ['M12 16v5', ''], ['M16 14v7', ''], ['M20 10v11', ''], ['M4 18v3', ''], ['M8 14v7', '']]]
   ], PAGES = NAV.map(n => n[0]);
   const DOT = 'M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 1 0 0-19Z';   // placeholder icon until a page gets its sub-pages
-  const SUB = {                                    // secondary nav = sub-pages of the active primary page: [name, strands]; strand = [path, optional transform]. Playbook and Stats come later (placeholders)
+  const SUB = {                                    // secondary nav = sub-pages of the active primary page: [name, strands], same strand format and the same fill language as NAV
     Overview: [
-      ['Pulse', [[R(3, 3, 18, 18, 4.5)], ['M3 11.5h3.3l2.4 3.6 5.2-7.2 1.9 3.6H21']]],
-      ['Dreams', [['m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44'], ['m13.56 11.747 4.332-.924'], ['m16 21-3.105-6.21'], ['M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z'], ['m6.158 8.633 1.114 4.456'], ['m8 21 3.105-6.21'], ['M10 13a2 2 0 1 0 4 0 2 2 0 1 0-4 0Z']]]],
+      ['Pulse', [[R(3, 3, 18, 18, 4.5), 'f'], ['M3 11.5h3.3l2.4 3.6 5.2-7.2 1.9 3.6H21', 'd']]],
+      ['Dreams', [['m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44', 'f'], ['m13.56 11.747 4.332-.924', 'd'], ['m16 21-3.105-6.21', ''], ['M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z', 'f'], ['m6.158 8.633 1.114 4.456', 'd'], ['m8 21 3.105-6.21', ''], ['M14 13a2 2 0 1 0-4 0 2 2 0 1 0 4 0Z', 'f']]]
+    ],
     Gallery: [
-      ['Entries', [[R(4, 9, 11, 11, 2.5), 'rotate(-10 9.5 14.5)'], ['M11.3 12.6a.9.9 0 1 0 1.8 0 .9.9 0 1 0-1.8 0Z', 'rotate(-10 9.5 14.5)'], ['M5.3 18.4l3-3 3.2 3.2', 'rotate(-10 9.5 14.5)'], ['M12.3 4.4H17.2A2.5 2.5 0 0 1 19.7 6.9V12.8', 'rotate(-6 14.5 9.5)']]],
-      ['Albums', [['m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2']]]]
+      ['Entries', [[R(4, 9, 11, 11, 2.5), 'f', 0, 'rotate(-10 9.5 14.5)'], ['M11.3 12.6a.9.9 0 1 0 1.8 0 .9.9 0 1 0-1.8 0Z', 'd', 0, 'rotate(-10 9.5 14.5)'], ['M5.3 18.4l3-3 3.2 3.2', 'd', 0, 'rotate(-10 9.5 14.5)'], ['M12.3 4.4H17.2A2.5 2.5 0 0 1 19.7 6.9V12.8', '', 0, 'rotate(-6 14.5 9.5)']]],
+      ['Albums', [['m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2', 'f'], ['m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20', 'd']]]
+    ]
   };
-  const subs = page => SUB[PAGES[page]] || [['Empty', [[DOT]]], ['Empty', [[DOT]]]];
-  const line = d => `<svg class="hm-ic2" ${SVG}>${d.map(x => `<path d="${x[0]}"${x[1] ? ` transform="${x[1]}"` : ''}/>`).join('')}</svg>`;
-  const sw = x => x[2] ? ` stroke-width="${x[2]}"` : '', of = (d, k) => d.filter(x => x[1] === k);
-  const icon = (d, i) => `<svg class="hm-ic" ${SVG}><defs><clipPath id="cp${i}"><rect x="-2" y="24" width="28" height="30"/></clipPath></defs>${d.map(x => `<path d="${x[0]}"${sw(x)}/>`).join('')}<g clip-path="url(#cp${i})">${of(d, 'f').map(x => `<path d="${x[0]}" fill="currentColor"/>`).join('')}${of(d, 'd').map(x => `<path d="${x[0]}"${sw(x)} style="stroke:var(--c-slate)"/>`).join('')}${of(d, '').map(x => `<path d="${x[0]}" stroke-width="2.8"/>`).join('')}</g></svg>`;   // outline always; the clipped group on top is the "active" look
+  const subs = page => SUB[PAGES[page]] || [['Empty', [[DOT, 'f']]], ['Empty', [[DOT, 'f']]]];
+  const sw = x => x[2] ? ` stroke-width="${x[2]}"` : '', tf = x => x[3] ? ` transform="${x[3]}"` : '', of = (d, k) => d.filter(x => x[1] === k);
+  const icon = (d, i, cls = 'hm-ic') => `<svg class="${cls}" ${SVG}><defs><clipPath id="cp${i}"><rect x="-2" y="24" width="28" height="30"/></clipPath></defs>${d.map(x => `<path d="${x[0]}"${sw(x)}${tf(x)}/>`).join('')}<g clip-path="url(#cp${i})">${of(d, 'f').map(x => `<path d="${x[0]}" fill="currentColor"${tf(x)}/>`).join('')}${of(d, 'd').map(x => `<path d="${x[0]}"${sw(x)}${tf(x)} style="stroke:var(--c-slate)"/>`).join('')}${of(d, '').map(x => `<path d="${x[0]}" stroke-width="2.8"${tf(x)}/>`).join('')}</g></svg>`;   // outline always; the clipped group on top is the "active" look (fill rises from the bottom)
   const app = document.getElementById('app'), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   app.innerHTML = `<div class="stage hm">
   <div class="hm-bar" id="hm-top" role="group" aria-label="Tabs"><button type="button"></button><button type="button"></button></div>
@@ -44,14 +45,15 @@ Screens.home = (() => {
 
   const nav = Slider({ el: navEl, n: PAGES.length, left: 214.5, x0: 342, step: 255, pick: (i, changed) => { if (changed) { pending = i; setPage(i); } } });
   const top = Slider({ el: topEl, n: 2, left: 369, x0: 550, step: 349, pick: i => { subAt[page] = i; } });
-  const subAt = [0, 0, 0, 0], swap = Spring.make('ui', 1); let page = 0, subEls = [];   // subAt[page] = remembered sub-page; swap = fade-in of the labels after a page change
-  function setPage(i) {                            // primary page changed: the secondary nav follows
+  const subAt = [0, 0, 0, 0], swap = Spring.make('ui', 1); let page = 0, subEls = [], subIcons = [], subRects = [], subFill = [];   // subAt[page] = remembered sub-page; swap = fade-in of the labels after a page change
+  function setPage(i, instant) {                            // primary page changed: the secondary nav follows
     page = i; const list = subs(i);
-    [...topEl.children].forEach((b, k) => { b.innerHTML = `<span class="hm-sub">${line(list[k][1])}${list[k][0]}</span>`; });
-    subEls = [...topEl.querySelectorAll('.hm-sub')];
+    [...topEl.children].forEach((b, k) => { b.innerHTML = `<span class="hm-sub">${icon(list[k][1], 's' + k, 'hm-ic2')}${list[k][0]}</span>`; });
+    subEls = [...topEl.querySelectorAll('.hm-sub')]; subIcons = [...topEl.querySelectorAll('svg')]; subRects = subIcons.map(v => v.querySelector('rect'));
+    subFill = list.map((_, k) => Spring.make('fill', instant && k === subAt[i] ? 1 : 0));   // the active sub-page icon fills as its page appears
     top.set(subAt[i]); top.pos.x = subAt[i]; top.pos.v = 0; swap.x = 0; swap.v = 0; swap.t = 1; Glass.wake();
   }
-  setPage(0);
+  setPage(0, true);
   const set = Press(setEl), icons = [...navEl.querySelectorAll('svg')], rects = icons.map(v => v.querySelector('rect')), fill = NAV.map((_, i) => Spring.make('fill', i ? 0 : 1));   // fill[i]: 0 outline .. 1 solid, springs
 
   const tone = (els, sl, b) => els.forEach((el, i) => el.style.opacity = b + (1 - .5 * sl.lift.x - b) * Math.max(0, 1 - Math.abs(i - sl.pos.x)));   // b = opacity of an inactive item
@@ -88,6 +90,7 @@ Screens.home = (() => {
     }
     const P = set.lens(lenses[2], 1259, 191, 83);
     tone([...topEl.children], top, .3); tone([...navEl.children], nav, .3);
+    subFill.forEach((sp, k) => { sp.t = k === top.cur ? 1 : 0; busy = Spring.step(sp, dt) | busy; subRects[k].setAttribute('y', 24 - 26 * clamp(sp.x, 0, 1)); subIcons[k].style.transform = `scale(${.88 + .12 * sp.x})`; });
     fill.forEach((sp, i) => { sp.t = i === nav.cur ? 1 : 0; busy = Spring.step(sp, dt) | busy; rects[i].setAttribute('y', 24 - 26 * clamp(sp.x, 0, 1)); icons[i].style.transform = `scale(${.88 + .12 * sp.x})`; }); setEl.style.opacity = 1 - .5 * P;
     toast.style.opacity = clamp((g.e - .65) * 3, 0, 1); toast.style.left = tx.x + 'px'; toast.style.top = g.y + 'px';
     return !!busy;
