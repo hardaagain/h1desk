@@ -3,14 +3,14 @@ window.Screens = window.Screens || {};
 Screens.home = (() => {
   const R = (x, y, w, h, r = 1) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
   const SVG = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
-  const NAV = [                                    // primary nav, in order: [name, strands]. Icons: Lucide (ISC), 24 grid. Strand = [path, kind]: f = filled when the page is active, d = detail line that shows dark on the fill, '' = line that turns heavier. The fill rises from the bottom (a clip rect, see icon())
+  const NAV = [                                    // primary nav, in order: [name, strands]. Icons: Lucide (ISC), 24 grid. Strand = [path, kind, optional stroke width]: f = filled when the page is active, d = detail line that shows dark on the fill, '' = line that turns heavier. The fill rises from the bottom (a clip rect, see icon())
     ['Overview', [[R(3, 3, 7, 9), 'f'], [R(14, 3, 7, 5), 'f'], [R(14, 12, 7, 9), 'f'], [R(3, 16, 7, 5), 'f']]],
     ['Gallery', [[R(2, 3, 20, 5), 'f'], ['M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8', 'f'], ['M10 12h4', 'd']]],
-    ['Playbook', [['M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20', 'f'], ['M6.5 17H20', 'd'], ['M8 2v15', 'd']]],
+    ['Playbook', [['M8 3H18a1 1 0 0 1 1 1V19.8a1.2 1.2 0 0 1-1.2 1.2H7.5A2.5 2.5 0 0 1 5 18.5V6a3 3 0 0 1 3-3Z', 'f'], ['M5 17H19', 'd'], ['M8.8 3.5V12.5', 'd', 2.9]]],
     ['Stats', [['m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15', ''], ['M12 16v5', ''], ['M16 14v7', ''], ['M20 10v11', ''], ['M4 18v3', ''], ['M8 14v7', '']]]
   ], PAGES = NAV.map(n => n[0]);
-  const of = (d, k) => d.filter(x => x[1] === k).map(x => x[0]);
-  const icon = (d, i) => `<svg class="hm-ic" ${SVG}><defs><clipPath id="cp${i}"><rect x="-2" y="24" width="28" height="30"/></clipPath></defs>${d.map(x => `<path d="${x[0]}"/>`).join('')}<g clip-path="url(#cp${i})">${of(d, 'f').map(x => `<path d="${x}" fill="currentColor"/>`).join('')}${of(d, 'd').map(x => `<path d="${x}" style="stroke:var(--c-slate)"/>`).join('')}${of(d, '').map(x => `<path d="${x}" stroke-width="3.6"/>`).join('')}</g></svg>`;   // outline always; the clipped group on top is the "active" look
+  const sw = x => x[2] ? ` stroke-width="${x[2]}"` : '', of = (d, k) => d.filter(x => x[1] === k);
+  const icon = (d, i) => `<svg class="hm-ic" ${SVG}><defs><clipPath id="cp${i}"><rect x="-2" y="24" width="28" height="30"/></clipPath></defs>${d.map(x => `<path d="${x[0]}"${sw(x)}/>`).join('')}<g clip-path="url(#cp${i})">${of(d, 'f').map(x => `<path d="${x[0]}" fill="currentColor"/>`).join('')}${of(d, 'd').map(x => `<path d="${x[0]}"${sw(x)} style="stroke:var(--c-slate)"/>`).join('')}${of(d, '').map(x => `<path d="${x[0]}" stroke-width="3.6"/>`).join('')}</g></svg>`;   // outline always; the clipped group on top is the "active" look
   const app = document.getElementById('app'), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   app.innerHTML = `<div class="stage hm">
   <div class="hm-bar" id="hm-top" role="group" aria-label="Tabs"><button type="button"><i class="hm-dot"></i>Empty</button><button type="button"><i class="hm-dot"></i>Empty</button></div>
