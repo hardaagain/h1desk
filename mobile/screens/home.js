@@ -1,4 +1,4 @@
-/* mobile/screens/home.js — Screens.home: the first screen. The active nav icon fills from the bottom up (solid) with a spring. Glass shell with placeholder icons: top tabs, settings button, nav bar with 4 pages, and the page-name toast that grows out of the nav like liquid (neck snaps at gap 22, joins again under 18). Mounts into #app. Geometry is in design px (1449 x 2576), see AGENTS.md. */
+/* mobile/screens/home.js — Screens.home: the first screen (primary nav = pages, secondary nav = sub-pages of the active page). The active nav icon fills from the bottom up (solid) with a spring. Glass shell with placeholder icons: top tabs, settings button, nav bar with 4 pages, and the page-name toast that grows out of the nav like liquid (neck snaps at gap 22, joins again under 18). Mounts into #app. Geometry is in design px (1449 x 2576), see AGENTS.md. */
 window.Screens = window.Screens || {};
 Screens.home = (() => {
   const R = (x, y, w, h, r = 1) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
@@ -9,11 +9,22 @@ Screens.home = (() => {
     ['Playbook', [['M8 3H18a1 1 0 0 1 1 1V19.8a1.2 1.2 0 0 1-1.2 1.2H7.5A2.5 2.5 0 0 1 5 18.5V6a3 3 0 0 1 3-3Z', 'f'], ['M5 17H19', 'd'], ['M8.8 3.5V12.5', 'd', 2.9]]],
     ['Stats', [['m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15', ''], ['M12 16v5', ''], ['M16 14v7', ''], ['M20 10v11', ''], ['M4 18v3', ''], ['M8 14v7', '']]]
   ], PAGES = NAV.map(n => n[0]);
+  const DOT = 'M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 1 0 0-19Z';   // placeholder icon until a page gets its sub-pages
+  const SUB = {                                    // secondary nav = sub-pages of the active primary page: [name, strands]; strand = [path, optional transform]. Playbook and Stats come later (placeholders)
+    Overview: [
+      ['Pulse', [[R(3, 3, 18, 18, 4.5)], ['M3 11.5h3.3l2.4 3.6 5.2-7.2 1.9 3.6H21']]],
+      ['Dreams', [['m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44'], ['m13.56 11.747 4.332-.924'], ['m16 21-3.105-6.21'], ['M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z'], ['m6.158 8.633 1.114 4.456'], ['m8 21 3.105-6.21'], ['M10 13a2 2 0 1 0 4 0 2 2 0 1 0-4 0Z']]]],
+    Gallery: [
+      ['Entries', [[R(4, 9, 11, 11, 2.5), 'rotate(-10 9.5 14.5)'], ['M11.3 12.6a.9.9 0 1 0 1.8 0 .9.9 0 1 0-1.8 0Z', 'rotate(-10 9.5 14.5)'], ['M5.3 18.4l3-3 3.2 3.2', 'rotate(-10 9.5 14.5)'], ['M12.3 4.4H17.2A2.5 2.5 0 0 1 19.7 6.9V12.8', 'rotate(-6 14.5 9.5)']]],
+      ['Albums', [['m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2']]]]
+  };
+  const subs = page => SUB[PAGES[page]] || [['Empty', [[DOT]]], ['Empty', [[DOT]]]];
+  const line = d => `<svg class="hm-ic2" ${SVG}>${d.map(x => `<path d="${x[0]}"${x[1] ? ` transform="${x[1]}"` : ''}/>`).join('')}</svg>`;
   const sw = x => x[2] ? ` stroke-width="${x[2]}"` : '', of = (d, k) => d.filter(x => x[1] === k);
   const icon = (d, i) => `<svg class="hm-ic" ${SVG}><defs><clipPath id="cp${i}"><rect x="-2" y="24" width="28" height="30"/></clipPath></defs>${d.map(x => `<path d="${x[0]}"${sw(x)}/>`).join('')}<g clip-path="url(#cp${i})">${of(d, 'f').map(x => `<path d="${x[0]}" fill="currentColor"/>`).join('')}${of(d, 'd').map(x => `<path d="${x[0]}"${sw(x)} style="stroke:var(--c-slate)"/>`).join('')}${of(d, '').map(x => `<path d="${x[0]}" stroke-width="2.8"/>`).join('')}</g></svg>`;   // outline always; the clipped group on top is the "active" look
   const app = document.getElementById('app'), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   app.innerHTML = `<div class="stage hm">
-  <div class="hm-bar" id="hm-top" role="group" aria-label="Tabs"><button type="button"><i class="hm-dot"></i>Empty</button><button type="button"><i class="hm-dot"></i>Empty</button></div>
+  <div class="hm-bar" id="hm-top" role="group" aria-label="Tabs"><button type="button"></button><button type="button"></button></div>
   <button type="button" class="hm-set" id="hm-set" aria-label="Settings"><i class="hm-dot"></i></button>
   <nav class="hm-bar" id="hm-nav" aria-label="Pages">${NAV.map(([n, d], i) => `<button type="button" aria-label="${n}">${icon(d, i)}</button>`).join('')}</nav>
   <div id="hm-toast" role="status"></div></div>`;
@@ -31,8 +42,16 @@ Screens.home = (() => {
   const SNAP = 22, CONN = 18, REST_Y = 2250;
   const E = Spring.make('open'), blend = Spring.make('merge', 1), wob = Spring.make('wob'), tx = Spring.make('slide', 342);
 
-  const nav = Slider({ el: navEl, n: PAGES.length, left: 214.5, x0: 342, step: 255, pick: (i, changed) => { if (changed) pending = i; } });
-  const top = Slider({ el: topEl, n: 2, left: 369, x0: 550, step: 349 });
+  const nav = Slider({ el: navEl, n: PAGES.length, left: 214.5, x0: 342, step: 255, pick: (i, changed) => { if (changed) { pending = i; setPage(i); } } });
+  const top = Slider({ el: topEl, n: 2, left: 369, x0: 550, step: 349, pick: i => { subAt[page] = i; } });
+  const subAt = [0, 0, 0, 0], swap = Spring.make('ui', 1); let page = 0, subEls = [];   // subAt[page] = remembered sub-page; swap = fade-in of the labels after a page change
+  function setPage(i) {                            // primary page changed: the secondary nav follows
+    page = i; const list = subs(i);
+    [...topEl.children].forEach((b, k) => { b.innerHTML = `<span class="hm-sub">${line(list[k][1])}${list[k][0]}</span>`; });
+    subEls = [...topEl.querySelectorAll('.hm-sub')];
+    top.set(subAt[i]); top.pos.x = subAt[i]; top.pos.v = 0; swap.x = 0; swap.v = 0; swap.t = 1; Glass.wake();
+  }
+  setPage(0);
   const set = Press(setEl), icons = [...navEl.querySelectorAll('svg')], rects = icons.map(v => v.querySelector('rect')), fill = NAV.map((_, i) => Spring.make('fill', i ? 0 : 1));   // fill[i]: 0 outline .. 1 solid, springs
 
   const tone = (els, sl, b) => els.forEach((el, i) => el.style.opacity = b + (1 - .5 * sl.lift.x - b) * Math.max(0, 1 - Math.abs(i - sl.pos.x)));   // b = opacity of an inactive item
@@ -44,6 +63,7 @@ Screens.home = (() => {
   function tick(dt, now) {
     let busy = nav.tick(dt) | top.tick(dt);
     busy = set.tick(dt, now) | busy;
+    busy = Spring.step(swap, dt) | busy; const sw2 = clamp(swap.x, 0, 1); subEls.forEach(e => { e.style.opacity = sw2; e.style.transform = `translateY(${(1 - sw2) * 18}px)`; });
     if (pending !== null) {                          // wait until the nav indicator has settled so the neck stays visible
       busy = true;
       if (!nav.held && nav.lift.x < .2) {

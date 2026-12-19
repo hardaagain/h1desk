@@ -3,7 +3,9 @@
 #hm-top { left: 369px; top: 108px; width: 711px; height: 166px; }
 #hm-nav { left: 214.5px; top: 2201px; width: 1020px; height: 267px; }
 .hm-bar button, .hm-set { flex: 1; display: flex; align-items: center; justify-content: center; gap: 15px; }
-#hm-top button { padding-left: 12px; text-transform: uppercase; }
+#hm-top button { text-transform: uppercase; font-size: 50px; }
+.hm-sub { display: flex; align-items: center; gap: 14px; }
+.hm-ic2 { width: 64px; height: 64px; flex: none; }
 .hm-set { position: absolute; left: 1176px; top: 108px; width: 166px; height: 166px; flex: none; touch-action: none; }
 .hm-dot { width: 60px; height: 60px; border: 7px solid currentColor; border-radius: 50%; }   /* placeholder icon */
 .hm-ic { width: 100px; height: 100px; }

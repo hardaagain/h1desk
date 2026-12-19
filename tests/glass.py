@@ -15,7 +15,10 @@ async def main():
         pg = await page()
         assert await pg.evaluate('Glass.on()'), 'WebGL engine is running'
         await pg.wait_for_function("!document.documentElement.dataset.glass", timeout=15000)   # flat skeleton is dropped after the first glass frame
+        assert (await pg.inner_text('#hm-top')).split() == ['PULSE', 'DREAMS'], 'Overview has Pulse + Dreams'
         bb = await pg.locator('#hm-nav').bounding_box()
+        await pg.touchscreen.tap(bb['x'] + bb['width'] * .375, bb['y'] + bb['height'] / 2); await pg.wait_for_function("document.getElementById('hm-top').innerText.includes('ENTRIES')", timeout=5000)
+        assert await pg.evaluate("[...document.querySelectorAll('.hm-sub')].every(e => e.scrollWidth <= 330)"), 'sub-page labels fit the indicator'
         await pg.touchscreen.tap(bb['x'] + bb['width'] * .625, bb['y'] + bb['height'] / 2); 
         assert await pg.get_attribute('#hm-nav button:nth-child(3)', 'aria-pressed') == 'true', 'nav tap picks page 3'
         await pg.wait_for_function("document.getElementById('hm-toast').textContent === 'Playbook'", timeout=10000)   # the toast starts once the indicator has settled
